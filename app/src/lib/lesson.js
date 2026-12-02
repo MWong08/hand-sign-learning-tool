@@ -146,7 +146,7 @@ export function bestStars(lessonLog) {
 }
 
 // The plan for one screen:
-//   target { kind: "lesson", unitIndex, lessonIndex } | { kind: "unit-review", unitIndex } | { kind: "review" }
+//   target { kind: "lesson", unitIndex, lessonIndex, startSign? } | { kind: "unit-review", unitIndex } | { kind: "review" }
 //   attempts: saved attempts (for the signs to review); unlocked: sign ids in unlocked units
 // returns { title, key, back, signs, exercises } or null (no such lesson, or nothing to review)
 export function planLesson(vocab, target, { attempts = [], unlocked = [], rng = Math.random } = {}) {
@@ -167,6 +167,10 @@ export function planLesson(vocab, target, { attempts = [], unlocked = [], rng = 
   }
   const lesson = lessonsOf(vocab, target.unitIndex)[target.lessonIndex];
   if (!lesson) return null;
+  // opened from a sign's circle on the path: that sign is taught first, then the rest of the
+  // lesson (the lesson, its key and its stars stay the same)
+  const k = lesson.signs.indexOf(target.startSign);
+  if (k > 0) lesson.signs = [...lesson.signs.slice(k), ...lesson.signs.slice(0, k)];
   const earlier = lesson.known.filter((s) => !lesson.signs.includes(s));
   // earlier signs to review: the weakest; otherwise one already practised, so earlier signs
   // still come back now and then

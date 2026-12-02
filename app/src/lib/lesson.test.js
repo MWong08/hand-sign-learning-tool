@@ -114,6 +114,12 @@ describe("lesson plans", () => {
     expect(lesson.key).toBe("u1:2");
     expect(lesson.signs).toEqual(["thankyou", "yes", "no"]);
     expect(lesson.exercises.at(-1).type).toBe("phrase"); // THANK-YOU BYE fits
+    // opened from the circle of the lesson's 2nd sign: that sign comes first, same lesson
+    const fromYes = planLesson(vocab, { kind: "lesson", unitIndex: 0, lessonIndex: 1, startSign: "yes" }, { rng: seeded() });
+    expect(fromYes.key).toBe("u1:2");
+    expect(fromYes.signs).toEqual(["yes", "no", "thankyou"]);
+    expect(fromYes.exercises[0]).toEqual({ type: "watch", signId: "yes" });
+    expect(planLesson(vocab, { kind: "lesson", unitIndex: 0, lessonIndex: 1, startSign: "mom" }).signs[0]).toBe("thankyou"); // not in it
     expect(planLesson(vocab, { kind: "unit-review", unitIndex: 1 }, { rng: seeded() }).key).toBe("u2:review");
     expect(planLesson(vocab, { kind: "lesson", unitIndex: 0, lessonIndex: 9 })).toBeNull();
     expect(planLesson(vocab, { kind: "review" }, { attempts: [], unlocked: ["hello"] })).toBeNull(); // nothing weak

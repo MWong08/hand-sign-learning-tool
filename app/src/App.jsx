@@ -49,11 +49,11 @@ export default function App() {
         <Practice key={`${a}-${b}`} vocab={vocab} unitIndex={a} signIndex={b} progress={progress} />;
       break;
     case "lesson": {
-      // #/lesson/<unit>/<lesson> or #/lesson/<unit>/review
+      // #/lesson/<unit>/<lesson>, #/lesson/<unit>/<lesson>/<sign id> (start at that sign) or #/lesson/<unit>/review
       const unitReview = route.params[1] === "review";
       const ok = valid(a, vocab.units) && (unitReview || (Number.isInteger(b) && b >= 0));
       page = ok && <Lesson key={route.params.join("/")} vocab={vocab} progress={progress}
-        target={unitReview ? { kind: "unit-review", unitIndex: a } : { kind: "lesson", unitIndex: a, lessonIndex: b }} />;
+        target={unitReview ? { kind: "unit-review", unitIndex: a } : { kind: "lesson", unitIndex: a, lessonIndex: b, startSign: route.params[2] }} />;
       break;
     }
     case "review":

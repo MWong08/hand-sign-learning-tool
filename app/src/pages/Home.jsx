@@ -88,7 +88,7 @@ export default function Home({ vocab, progress }) {
                   const label = labelOf(vocab, id);
                   return (
                     <li key={id}>
-                      <PathLink className={`node ${state}`} open={open} href={`#/lesson/${u}/${i}`} onLocked={() => skipper.askUnit(u)}
+                      <PathLink className={`node ${state}`} open={open} href={first ? `#/lesson/${u}/${i}` : `#/lesson/${u}/${i}/${id}`} onLocked={() => skipper.askUnit(u)}
                         label={`${label}: lesson ${i + 1}${mastered ? ", mastered" : ""}${done ? `, ${done} of 3 stars` : ""}`}
                         lockedLabel={`${label}: locked. Skip ahead to Unit ${u + 1}?`}>
                         {isNext && <span className="node-start">Start</span>}
