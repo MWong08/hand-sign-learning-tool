@@ -1,3 +1,5 @@
+import ColourGuide from "../components/ColourGuide.jsx";
+
 // Getting started (IR NFR "beginner accessibility": usable with no prior signing experience).
 export default function Help() {
   return (
@@ -67,6 +69,9 @@ export default function Help() {
         <strong> 3-2-1 countdown</strong> before each attempt, and choose the <strong>theme</strong> and
         <strong> text size</strong>.
       </p>
+
+      <h3>Colours and icons</h3>
+      <ColourGuide open />
 
       <h3>5. Quiz</h3>
       <p>Sign words from memory. The reference video is shown only after you answer.</p>

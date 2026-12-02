@@ -6,6 +6,7 @@
 // sketch asked to keep every sign but zigzag them left and right, closer together (each button
 // beside the last one rather than below it), with a line joining them (App.css .trail.zigzag).
 // Beside the path: weak-sign review, phrases, quiz, free signing and text to sign.
+import ColourGuide from "../components/ColourGuide.jsx";
 import { useSkipAhead } from "../components/SkipDialog.jsx";
 import { bestStars, lessonsOf, unitReviewKey } from "../lib/lesson.js";
 import { isPhraseUnlocked, isUnitUnlocked, unitStatus } from "../lib/progress.js";
@@ -51,6 +52,8 @@ export default function Home({ vocab, progress }) {
           <div className="goal-bar" aria-hidden="true"><span style={{ width: `${Math.min(100, (game.todayXp / game.goal) * 100)}%` }} /></div>
         </div>
       </div>
+
+      <ColourGuide />
 
       <ol className="path">
         {vocab.units.map((unit, u) => {
