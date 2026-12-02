@@ -95,6 +95,46 @@ export function diagnose(x, t) {
   return { closeness: Math.round(closeness(dev, t) * 10) / 10, issues };
 }
 
+// WHEN in the sign each part is off: for each of the 24 time steps, each part's deviation divided
+// by its flag threshold (so the average over the steps is the issue's severity; ~1 = the limit
+// for real signers). Used for the timing of each fix and the timeline strip.
+// returns [{ thumb, index, middle, ring, pinky, position, movement }] x SEQ_LEN
+export function timeline(x, t) {
+  const z = (i, cols) => mean(cols.map((c) => Math.abs(x[i][c] - t.mean[i][c]) / (t.std[i][c] + EPS)));
+  const path = movementPath(x);
+  return x.map((_, i) => {
+    const step = {};
+    for (const f of FINGERS) step[f] = z(i, FINGER_COLS[f]) / t.thresholds[f];
+    step.position = z(i, [...LOCATION, ...TO_FACE]) / t.thresholds.position;
+    step.movement = mean(path[i].map((v, k) => Math.abs(v - t.path_mean[i][k]) / (t.path_std[i][k] + EPS))) / t.thresholds.movement;
+    return step;
+  });
+}
+
+// Colour bands for one time step of the timeline strip, from its worst part (model/src/eval_timeline.py):
+// amber / red at the 90th / 99th percentile of real signers' steps (validation). On the test
+// signers: genuine signs 86.5% green, 11.2% amber, 2.3% red; wrong signs 55.5 / 36.0 / 8.5%.
+export const STEP_AMBER = 1.38;
+export const STEP_RED = 2.26;
+export function worstPart(step) {
+  return COMPONENTS.reduce((a, c) => (step[c] > step[a] ? c : a), COMPONENTS[0]);
+}
+export function stepLevel(step) {
+  const v = step[worstPart(step)];
+  return v >= STEP_RED ? "red" : v >= STEP_AMBER ? "amber" : "green";
+}
+
+// "start" | "middle" | "end" | "throughout": the third of the sign where a part is furthest off,
+// or "throughout" when no third stands out (the worst third is under WHEN_RATIO x the best one)
+export const WHEN_RATIO = 1.25;
+export function whenOff(steps, component) {
+  const n = steps.length;
+  const thirds = [0, 1, 2].map((k) => mean(steps.slice(Math.floor((k * n) / 3), Math.floor(((k + 1) * n) / 3)).map((s) => s[component])));
+  const worst = thirds.indexOf(Math.max(...thirds));
+  if (thirds[worst] < WHEN_RATIO * Math.min(...thirds)) return "throughout";
+  return ["start", "middle", "end"][worst];
+}
+
 // When an attempt at the target was read as a look-alike sign: the part of the attempt that fits
 // the look-alike better than the target, and which way to change it.
 // Each deviation is divided by its component's flag threshold, so parts and signs share one scale;
@@ -132,6 +172,50 @@ export function fixesFor(result, limit) {
     if (!list.some((i) => i.component === issue.component)) list.push(issue);
   }
   return list.slice(0, limit);
+}
+
+// "at the start of the sign", ... (whenOff)
+export const WHEN_TEXT = { start: "at the start", middle: "in the middle", end: "at the end", throughout: "throughout the sign" };
+
+// The look-alike message. "Looked more like X" alone was ambiguous next to a high closeness score:
+// closeness says how typical the hand shape, position and movement were, while the verdict says
+// which sign the model read. So: "close" = the model was torn between the two signs; "incorrect" =
+// it read the other sign, and when closeness is still high we say the sign was close overall.
+export const HIGH_CLOSENESS = 70;
+export function lookAlikeMessage(result, labelOf) {
+  if (!result.lookedLike) return null;
+  const target = `“${labelOf(result.target)}”`;
+  const other = `“${labelOf(result.lookedLike)}”`;
+  const part = result.contrast ? describePart(result.contrast.component) : null;
+  if (result.verdict === "close") {
+    return `The app couldn't decide between ${target} and ${other}.` + (part ? ` ${capitalise(part)} looked more like ${other}.` : "");
+  }
+  const close = result.closeness >= HIGH_CLOSENESS;
+  if (part) {
+    return `The app read this as ${other}, mostly because of ${part}.` +
+      (close ? ` Your sign was still close to ${target} overall, so a small change should fix it.` : "");
+  }
+  // no single part to blame: say so, rather than "a small change" with nothing named
+  return `The app read this as ${other}.` +
+    (close ? ` Your hand shape, position and movement were close to ${target}, but not enough to tell it from ${other}: watch the demo and compare side by side.` : "");
+}
+const capitalise = (s) => s[0].toUpperCase() + s.slice(1);
+
+// What changed since the previous try at the same sign: closeness change, and which flagged parts
+// were fixed, are still off, or are new. null when either try has no diagnosis.
+export function compareTries(prev, now) {
+  if (!prev || !now || prev.closeness === undefined || now.closeness === undefined) return null;
+  const before = new Set((prev.issues ?? []).map((i) => i.component));
+  const after = new Set((now.issues ?? []).map((i) => i.component));
+  return {
+    closenessBefore: Math.round(prev.closeness),
+    closenessNow: Math.round(now.closeness),
+    change: Math.round(now.closeness) - Math.round(prev.closeness),
+    verdictBefore: prev.verdict,
+    fixed: [...before].filter((c) => !after.has(c)),
+    still: [...after].filter((c) => before.has(c)),
+    added: [...after].filter((c) => !before.has(c)),
+  };
 }
 
 export function describeIssue({ component, hint }) {

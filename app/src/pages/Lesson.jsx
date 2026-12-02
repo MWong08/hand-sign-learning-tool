@@ -253,6 +253,12 @@ function LessonRunner({ vocab, progress, plan, target }) {
 
   const entry = entries[pos] ?? { tries: [] };
   const lastTry = entry.tries[entry.tries.length - 1] ?? null;
+  // the try before this one at the same sign in this lesson (any exercise), for "compared with your last try"
+  const signTries = ex.signId && CAMERA_TYPES.has(ex.type)
+    ? queue.slice(0, pos + 1).flatMap((q, i) => (q.signId === ex.signId && CAMERA_TYPES.has(q.type) ? entries[i]?.tries ?? [] : []))
+      .filter((t) => t.verdict !== "unclear")
+    : [];
+  const previousTry = lastTry && lastTry.verdict !== "unclear" ? signTries.at(-2) ?? null : null;
   const camera = CAMERA_TYPES.has(ex.type);
   const label = ex.signId ? labelOf(vocab, ex.signId) : null;
   const template = ex.signId ? templatesRef.current?.[ex.signId]?.mean : null;
@@ -332,7 +338,7 @@ function LessonRunner({ vocab, progress, plan, target }) {
 
       {/* result of this exercise */}
       {lastTry && !retrying && (ex.type === "watch" || ex.type === "recall") && (
-        <ResultSheet key={pos} result={lastTry} vocab={vocab} template={template} onContinue={() => next()} onRetry={retrySign}
+        <ResultSheet key={pos} result={lastTry} vocab={vocab} template={template} onContinue={() => next()} onRetry={retrySign} previous={previousTry}
           attempt={entry.tries.length} frames={lastTry.frames} signId={ex.signId} label={label}
           note={lastTry.verdict === "correct" || entry.tries.some((t) => t.verdict === "correct") ? null
             : "Try again now, or continue: it will come back later."} />

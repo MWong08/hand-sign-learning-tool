@@ -600,6 +600,40 @@ html { scroll-padding-bottom: 96px; }
 .sbs-note { margin: 0; font-size: 0.85rem; color: var(--muted); max-width: 560px; text-align: center; }
 .sheet .side-by-side { grid-column: 1 / -1; }
 
+/* result sheet: "Show more details" */
+.result-details { display: grid; gap: 12px; padding: 12px 14px; border-radius: var(--radius); background: var(--surface); color: var(--text); font-weight: 600; }
+.result-details section { display: grid; gap: 6px; }
+.result-details h3 { margin: 0; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+.result-details p { margin: 0; }
+.result-details .issues { margin: 0; }
+.result-details .when { color: var(--muted); font-weight: 700; }
+.muted-small { font-size: 0.8rem; color: var(--muted); font-weight: 600; }
+.delta { font-weight: 900; color: var(--muted); }
+.delta.up { color: var(--correct); }
+.delta.down { color: var(--incorrect); }
+.change-list { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.change-list li { padding: 2px 10px; border-radius: 999px; background: var(--sunken); font-size: 0.85rem; font-weight: 800; }
+.change-list .fixed { background: var(--correct-bg); color: var(--correct); }
+.change-list .still { background: var(--close-bg); color: var(--close); }
+.change-list .added { background: var(--incorrect-bg); color: var(--incorrect); }
+.top3 { list-style: none; padding: 0; margin: 0; display: grid; gap: 4px; --tone: var(--muted); }
+.top3 li { display: grid; grid-template-columns: minmax(90px, 160px) 1fr 3.2em; align-items: center; gap: 8px; }
+.top3 li.target { --tone: var(--correct); font-weight: 900; }
+.top3 .meter { max-width: none; }
+.top3 strong { text-align: right; }
+
+/* timeline strip: the sign from start to end */
+.timeline { width: 100%; max-width: 560px; display: grid; gap: 2px; }
+.timeline-cells { position: relative; display: grid; grid-template-columns: repeat(24, 1fr); gap: 2px; }
+.timeline .cell { height: 18px; border: 0; padding: 0; border-radius: 3px; }
+.timeline button.cell { cursor: pointer; }
+.timeline button.cell:hover, .timeline button.cell:focus-visible { outline: 2px solid var(--text); outline-offset: 1px; }
+.cell.green { background: color-mix(in srgb, var(--correct) 55%, var(--surface)); }
+.cell.amber { background: var(--close); }
+.cell.red { background: var(--incorrect); }
+.playhead { position: absolute; top: -3px; bottom: -3px; width: 3px; margin-left: -1px; background: var(--text); border-radius: 2px; pointer-events: none; }
+.timeline-ends { display: flex; justify-content: space-between; font-size: 0.7rem; font-weight: 800; color: var(--muted); }
+
 /* end-of-lesson review */
 .lesson-summary { display: grid; gap: 14px; padding-top: 8px; }
 .summary-hero { display: grid; justify-items: center; text-align: center; gap: 4px; }

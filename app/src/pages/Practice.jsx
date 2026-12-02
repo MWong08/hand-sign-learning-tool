@@ -23,6 +23,8 @@ export default function Practice({ vocab, unitIndex, signIndex, progress }) {
   const templatesRef = useTemplates();
   const [phase, setPhase] = useState("waiting"); // waiting | signing | result
   const [result, setResult] = useState(null);
+  const [previous, setPrevious] = useState(null); // the try before, for "compared with your last try"
+  const lastRef = useRef(null);
   const [attemptNo, setAttemptNo] = useState(0);
   const [celebrate, setCelebrate] = useState(null); // "sign" | "unit"
   const here = `practice/${unitIndex}/${signIndex}`; // this screen, for UAT logging
@@ -33,6 +35,10 @@ export default function Practice({ vocab, unitIndex, signIndex, progress }) {
       setPhase("signing");
     } else if (event?.frames) {
       const outcome = analyseSign(event.frames, size, classifier, templatesRef.current, sign.id);
+      if (outcome.verdict !== "unclear") {
+        setPrevious(lastRef.current);
+        lastRef.current = outcome;
+      } else setPrevious(null);
       setResult(outcome);
       setAttemptNo((n) => n + 1);
       setPhase("result");
@@ -106,7 +112,7 @@ export default function Practice({ vocab, unitIndex, signIndex, progress }) {
 
       {/* the last result stays up while the learner tries again, until a new result replaces it */}
       {result && (
-        <ResultSheet result={result} vocab={vocab} template={template} onContinue={next} attempt={attemptNo}
+        <ResultSheet result={result} vocab={vocab} template={template} onContinue={next} attempt={attemptNo} previous={previous}
           continueLabel={last ? "Finish unit" : "Continue"} note="Or sign it again to have another go." />
       )}
       {celebrate && (

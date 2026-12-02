@@ -16,7 +16,7 @@ export default function PhraseChips({ signs, labels, results, vocab }) {
             {r?.joined && <span className={`chip-joined ${r.joined}`}>{JOINED_TEXT[r.joined]}</span>}
             <span className="chip-label">{labels[i]}</span>
             {r && <span className="chip-verdict">{VERDICT_TEXT[r.verdict]}{r.closeness !== undefined && ` · ${Math.round(r.closeness)}%`}</span>}
-            {r?.lookedLike && <span className="chip-detail">Looked like “{labelOf(vocab, r.lookedLike)}”</span>}
+            {r?.lookedLike && <span className="chip-detail">{r.verdict === "close" ? "Or" : "Read as"} “{labelOf(vocab, r.lookedLike)}”{r.verdict === "close" && "?"}</span>}
             {fix && <span className="chip-detail">{describeIssue(fix)}</span>}
           </li>
         );
