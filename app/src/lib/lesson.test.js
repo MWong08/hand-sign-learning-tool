@@ -176,6 +176,19 @@ describe("lesson results", () => {
     expect(hello.ok).toBe(false);
   });
 
+  it("keeps a sign or phrase correct when the learner tries it again after getting it right", () => {
+    const phrase = { signs: ["hello", "bye"], gloss: "HELLO BYE" };
+    const q = [{ type: "watch", signId: "hello" }, { type: "phrase", phrase }];
+    const e = [
+      { tries: [{ verdict: "correct", closeness: 90 }, { verdict: "incorrect", closeness: 40 }] },
+      { tries: [{ verdict: "correct", signs: [] }, { verdict: "close", signs: [] }] },
+    ];
+    const s = summariseLesson(q, e);
+    expect(s.signs[0].ok).toBe(true);
+    expect(s.phrases[0]).toMatchObject({ verdict: "correct", tries: 2 });
+    expect(s.share).toBe(1); // stars still come from the first try
+  });
+
   it("gives stars for the share right first time, and keeps the best per lesson", () => {
     expect([lessonStars(1), lessonStars(0.9), lessonStars(0.7), lessonStars(0.2)]).toEqual([3, 3, 2, 1]);
     expect(bestStars([{ key: "a", stars: 1 }, { key: "a", stars: 3 }, { key: "a", stars: 2 }, { key: "b", stars: 2 }])).toEqual({ a: 3, b: 2 });

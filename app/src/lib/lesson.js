@@ -211,7 +211,9 @@ export function summariseLesson(queue, entries) {
       else xp += xpFor({ verdict: t.verdict, exercise: ex.type });
     }
     if (ex.type === "phrase") {
-      phrases.push({ phrase: ex.phrase, verdict: e.tries.length ? e.tries[e.tries.length - 1].verdict : "skipped", tries: e.tries.length });
+      // the best try counts, so trying a correct phrase again can't lower it
+      const best = e.tries.some((t) => t.verdict === "correct") ? "correct" : e.tries[e.tries.length - 1]?.verdict;
+      phrases.push({ phrase: ex.phrase, verdict: best ?? "skipped", tries: e.tries.length });
       return;
     }
     if (!bySign.has(ex.signId)) bySign.set(ex.signId, { signId: ex.signId, marks: [], bestCloseness: null, replay: null, tip: null, ok: true });

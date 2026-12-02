@@ -19,7 +19,7 @@ const TITLE = {
 
 // attempt: a running number, so tests and assistive tech can tell a new result from the previous one
 // frames: the attempt's camera frames with snapshots (lessons), for the side-by-side replay
-export default function ResultSheet({ result, vocab, template, onContinue, continueLabel = "Continue", note, attempt, frames = null, signId, label }) {
+export default function ResultSheet({ result, vocab, template, onContinue, onRetry, continueLabel = "Continue", note, attempt, frames = null, signId, label }) {
   const [compare, setCompare] = useState(false);
   const v = result.verdict;
   const [emoji, title] = TITLE[v];
@@ -69,6 +69,7 @@ export default function ResultSheet({ result, vocab, template, onContinue, conti
             {compare ? "Hide comparison" : replay ? "🎬 Compare side by side" : "🦴 Compare with the sign"}
           </button>
         )}
+        {onRetry && <button type="button" className="button" onClick={onRetry}>↺ Try again</button>}
         {onContinue && <button type="button" className={`button primary ${v}`} onClick={onContinue}>{continueLabel}</button>}
       </div>
     </div>

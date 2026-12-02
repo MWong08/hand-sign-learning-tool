@@ -84,6 +84,9 @@ function LessonRunner({ vocab, progress, plan, target }) {
   const [handUp, setHandUp] = useState(false);
   const [stillness, setStillness] = useState(0);
   const [stuck, setStuck] = useState(false);
+  // "Try again" on a sign's result: sign the same exercise once more, even after a correct answer
+  const [retrying, setRetrying] = useState(false);
+  const retryingRef = useRef(false);
   const startedAt = useRef(Date.now());
   // badges held when the lesson started, to announce new ones at the end
   const [badgesBefore] = useState(() => badgeList(badgeStats(vocab, progress.attempts, progress.records, progress.lessons, progress.game)));
@@ -160,13 +163,16 @@ function LessonRunner({ vocab, progress, plan, target }) {
     }
 
     // watch / recall: one attempt = raise the hand, sign, lower it
-    if (entry?.tries.some((t) => t.verdict === "correct")) return; // answered: wait for Continue
+    // answered correctly: wait for Continue, unless the learner chose "Try again"
+    if (entry?.tries.some((t) => t.verdict === "correct") && !retryingRef.current) return;
     const event = recorderRef.current.push(frame);
     if (event === "started") {
       setPhase("signing");
     } else if (event?.frames) {
       const outcome = analyseSign(event.frames, size, classifier, templatesRef.current, cur.signId);
       addTry(p, { ...outcome, frames: event.frames });
+      retryingRef.current = false;
+      setRetrying(false);
       setPhase("result");
       if (outcome.verdict !== "unclear") {
         save({ signId: cur.signId, mode: "lesson", exercise: cur.type, verdict: outcome.verdict,
@@ -186,7 +192,18 @@ function LessonRunner({ vocab, progress, plan, target }) {
     phraseRef.current = [];
     setPhraseResults([]);
     setStuck(false);
+    retryingRef.current = false;
+    setRetrying(false);
     setPhase("waiting");
+  };
+
+  // sign this exercise again straight away (hides the result until the new attempt is in)
+  const retrySign = () => {
+    resetSigning();
+    retryingRef.current = true;
+    setRetrying(true);
+    pipeline.countdown();
+    progress.logAction("restart", page);
   };
 
   // move on; an exercise not answered correctly comes back once at the end of the lesson
@@ -314,10 +331,11 @@ function LessonRunner({ vocab, progress, plan, target }) {
       )}
 
       {/* result of this exercise */}
-      {lastTry && (ex.type === "watch" || ex.type === "recall") && (
-        <ResultSheet key={pos} result={lastTry} vocab={vocab} template={template} onContinue={() => next()} attempt={entry.tries.length}
-          frames={lastTry.frames} signId={ex.signId} label={label}
-          note={lastTry.verdict === "correct" ? null : "Sign it again to have another go, or continue: it will come back later."} />
+      {lastTry && !retrying && (ex.type === "watch" || ex.type === "recall") && (
+        <ResultSheet key={pos} result={lastTry} vocab={vocab} template={template} onContinue={() => next()} onRetry={retrySign}
+          attempt={entry.tries.length} frames={lastTry.frames} signId={ex.signId} label={label}
+          note={lastTry.verdict === "correct" || entry.tries.some((t) => t.verdict === "correct") ? null
+            : "Try again now, or continue: it will come back later."} />
       )}
       {lastTry && isPick(ex.type) && (
         <div className={`sheet ${lastTry.verdict}`} role="status">
@@ -346,7 +364,7 @@ function LessonRunner({ vocab, progress, plan, target }) {
             {lastTry.flow && <p className="flow-summary"><strong>{lastTry.flow.title}</strong> {lastTry.flow.tip}</p>}
           </div>
           <div className="sheet-actions">
-            {lastTry.verdict !== "correct" && <button type="button" className="button" onClick={retryPhrase}>Try again</button>}
+            <button type="button" className="button" onClick={retryPhrase}>↺ Try again</button>
             <button type="button" className={`button primary ${lastTry.verdict}`} onClick={() => next()}>Continue</button>
           </div>
         </div>
