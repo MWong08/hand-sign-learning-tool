@@ -100,7 +100,7 @@ export default function App() {
       <main className="app">
         {!lesson && (
           <header className="statbar">
-            <a className="brand" href="#/"><span className="brand-mark" aria-hidden="true">🤟</span> Sign Practice</a>
+            <a className="brand" href="#/"><span className="brand-mark" aria-hidden="true">🤟</span> Finger Go</a>
             <span className="stat-pills">
               <span className={`pill streak ${g.practisedToday ? "lit" : ""}`} title={`${g.streak}-day streak`}>
                 <span aria-hidden="true">🔥</span> {g.streak}<span className="sr-only"> day streak</span>
@@ -135,7 +135,7 @@ const TABS = [
 function NavTabs({ current }) {
   return (
     <nav className="tabs" aria-label="Main">
-      <a className="tabs-brand" href="#/"><span aria-hidden="true">🤟</span> Sign Practice</a>
+      <a className="tabs-brand" href="#/"><span aria-hidden="true">🤟</span> Finger Go</a>
       {TABS.map((t) => {
         const active = t.route === current || t.also.includes(current);
         return (
