@@ -96,6 +96,7 @@ export function useSignPipeline(onFrame, options = {}) {
 
   const [status, setStatus] = useState("loading"); // loading | ready | error
   const [error, setError] = useState(null);
+  const [loadingStep, setLoadingStep] = useState("models"); // while loading: models | camera (for the loading screen)
   const [classifier, setClassifier] = useState(null);
   const [landmarksMs, setLandmarksMs] = useState(0);
   const [framing, setFraming] = useState({ ready: false, ok: true, issue: null });
@@ -118,6 +119,7 @@ export function useSignPipeline(onFrame, options = {}) {
     async function start() {
       try {
         const [landmarkers, clf] = await loadModels();
+        if (!stopped) setLoadingStep("camera");
         stream = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480, facingMode: "user" } });
         if (stopped) {
           // unmounted while loading (React dev mode mounts twice)
@@ -180,7 +182,7 @@ export function useSignPipeline(onFrame, options = {}) {
     };
   }, []);
 
-  return { videoRef, canvasRef, status, error, classifier, landmarksMs, framing, detecting, start, pause, count, countdown };
+  return { videoRef, canvasRef, status, error, loadingStep, classifier, landmarksMs, framing, detecting, start, pause, count, countdown };
 }
 
 // A small JPEG of the current camera picture (unmirrored, like the landmarks). toBlob copies the

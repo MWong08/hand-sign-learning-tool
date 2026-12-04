@@ -360,6 +360,28 @@ button.unit-banner { width: 100%; text-align: left; }
 .button.small { padding: 8px 14px; font-size: 0.9rem; min-height: 44px; }
 .camera-message { position: absolute; inset: 0; margin: 0; display: grid; place-items: center; padding: 16px; color: #fff; text-align: center; font-weight: 700; }
 .camera-message.error { color: #fecaca; }
+/* before the stream starts the video has no size of its own: keep the webcam's 4:3 shape */
+.camera.not-ready video { aspect-ratio: 4 / 3; }
+.camera-loading {
+  position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px;
+  padding: 16px; color: #fff; text-align: center; font-weight: 700; border-radius: var(--radius);
+}
+.loading-hand { font-size: 3.2rem; line-height: 1; animation: wave 1.2s ease-in-out infinite; transform-origin: 70% 90%; }
+.loading-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; text-align: left; }
+.loading-steps li { display: flex; align-items: center; gap: 10px; color: rgba(255, 255, 255, 0.5); }
+.loading-steps li.now, .loading-steps li.done { color: #fff; }
+.loading-mark {
+  width: 20px; height: 20px; flex: none; border-radius: 50%; border: 3px solid rgba(255, 255, 255, 0.3);
+  display: grid; place-items: center; font-size: 0.75rem;
+}
+.loading-steps li.now .loading-mark { border-top-color: #fff; animation: spin 0.8s linear infinite; }
+.loading-steps li.done .loading-mark { border-color: #22a35a; background: #22a35a; }
+.loading-hint { font-size: 0.85rem; font-weight: 600; color: rgba(255, 255, 255, 0.7); }
+@keyframes wave { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-14deg); } 75% { transform: rotate(14deg); } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .loading-hand, .loading-steps li.now .loading-mark { animation: none; }
+}
 .framing-tip, .framing-ok {
   position: absolute; top: 10px; left: 10px; right: 10px; margin: 0; padding: 8px 12px;
   border-radius: 12px; font-size: 0.95rem; text-align: center; font-weight: 800; z-index: 2;

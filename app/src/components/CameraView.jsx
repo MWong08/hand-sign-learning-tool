@@ -6,11 +6,36 @@
 // into position first, with the skeleton and set-up check already live). Once started, a row
 // below has Pause, and Restart when the page passes onRestart (restartLabel names what restarts).
 // count: the 3-2-1 countdown before an attempt (a profile preference), shown over the picture.
-export default function CameraView({ videoRef, canvasRef, status, error, framing, detecting, start, pause, count = 0, onRestart, restartLabel = "Restart" }) {
+// While loading, a loading screen covers the picture (manual testing: "add a loading screen until
+// the system is ready"): a waving hand and the two steps, models (slow on the first visit, then
+// cached) and the camera (waits for the learner to allow it).
+const LOADING_STEPS = [["models", "Loading the sign models"], ["camera", "Starting your camera"]];
+
+function CameraLoading({ step }) {
+  const at = LOADING_STEPS.findIndex(([id]) => id === step);
+  return (
+    <div className="camera-loading" role="status" aria-live="polite">
+      <span className="loading-hand" aria-hidden="true">🤟</span>
+      <ol className="loading-steps">
+        {LOADING_STEPS.map(([id, text], i) => (
+          <li key={id} className={i < at ? "done" : i === at ? "now" : ""}>
+            <span className="loading-mark" aria-hidden="true">{i < at ? "✓" : ""}</span>
+            {text}{i === at ? "…" : ""}
+          </li>
+        ))}
+      </ol>
+      <span className="loading-hint">
+        {step === "camera" ? "If your browser asks, allow the camera." : "The first time can take a few seconds."}
+      </span>
+    </div>
+  );
+}
+
+export default function CameraView({ videoRef, canvasRef, status, error, loadingStep = "models", framing, detecting, start, pause, count = 0, onRestart, restartLabel = "Restart" }) {
   const ready = status === "ready";
   return (
     <div className="camera-block">
-      <div className="camera">
+      <div className={`camera ${status === "ready" ? "" : "not-ready"}`}>
         <div className="camera-mirror">
           <video ref={videoRef} playsInline muted />
           <canvas ref={canvasRef} />
@@ -30,7 +55,7 @@ export default function CameraView({ videoRef, canvasRef, status, error, framing
             Get ready…
           </div>
         )}
-        {status === "loading" && <p className="camera-message">Starting camera and loading models…</p>}
+        {status === "loading" && <CameraLoading step={loadingStep} />}
         {status === "error" && <p className="camera-message error">Camera unavailable: {error}</p>}
       </div>
       {ready && start && detecting && (
