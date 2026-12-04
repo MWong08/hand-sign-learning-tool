@@ -8,7 +8,7 @@
 // Before the path (beside it on wide screens): daily goal, colour guide, weak-sign review, phrases, quiz, free signing and text to sign.
 import ColourGuide from "../components/ColourGuide.jsx";
 import { useSkipAhead } from "../components/SkipDialog.jsx";
-import { bestStars, lessonsOf, unitReviewKey } from "../lib/lesson.js";
+import { bestStars, lessonsOf, unfinishedBefore, unitReviewKey } from "../lib/lesson.js";
 import { isPhraseUnlocked, isUnitUnlocked, unitStatus } from "../lib/progress.js";
 import { weakSigns } from "../lib/review.js";
 import { labelOf } from "../lib/vocabulary.js";
@@ -20,10 +20,12 @@ function Stars({ n }) {
   return <span className="node-stars">{"★".repeat(n)}<span className="off">{"★".repeat(3 - n)}</span></span>;
 }
 
-// a link on the path; when locked, a button that offers to skip ahead (SkipDialog.jsx)
-function PathLink({ open, href, onLocked, label, lockedLabel, className, children }) {
+// a link on the path; when locked, a button that offers to skip ahead (SkipDialog.jsx).
+// onSkip (optional): the link skips earlier lessons, so a click asks first instead of opening it.
+function PathLink({ open, href, onLocked, onSkip = null, label, lockedLabel, className, children }) {
+  const ask = onSkip && ((e) => { e.preventDefault(); onSkip(); });
   return open
-    ? <a className={className} href={href} aria-label={label}>{children}</a>
+    ? <a className={className} href={href} aria-label={label} onClick={ask ?? undefined}>{children}</a>
     : <button type="button" className={className} onClick={onLocked} aria-label={lockedLabel}>{children}</button>;
 }
 
@@ -97,6 +99,11 @@ export default function Home({ vocab, progress }) {
           const color = UNIT_COLORS[u % UNIT_COLORS.length];
           const lessons = lessonsOf(vocab, u);
           const allMastered = (signs) => signs.every((id) => records[id]?.mastered);
+          // opening lesson i (or the review, i = lessons.length) with earlier lessons not done: confirm first
+          const skipCheck = (i, href) => {
+            const earlier = unfinishedBefore(lessons, i, stars, records);
+            return earlier.length ? () => skipper.askLesson(i === lessons.length ? "review" : i, href, earlier) : null;
+          };
           // the next step in the current unit: the first lesson not done yet, then the unit review
           // (only until it has been done once: manual testing found "Start" left on a finished review)
           const reviewed = stars[unitReviewKey(unit)] > 0;
@@ -124,11 +131,13 @@ export default function Home({ vocab, progress }) {
                   const mastered = Boolean(records[id]?.mastered);
                   const first = k === 0;
                   const isNext = open && i === next && first;
-                  const state = !open ? "locked" : mastered ? "mastered" : i === next ? "current" : done ? "done" : "open";
+                  // only the lesson's first circle (with "Start") is "next up"; its other signs stay grey until done
+                  const state = !open ? "locked" : mastered ? "mastered" : i === next && first ? "current" : done ? "done" : "open";
+                  const href = first ? `#/lesson/${u}/${i}` : `#/lesson/${u}/${i}/${id}`;
                   const label = labelOf(vocab, id);
                   return (
                     <li key={id}>
-                      <PathLink className={`node ${state}`} open={open} href={first ? `#/lesson/${u}/${i}` : `#/lesson/${u}/${i}/${id}`} onLocked={() => skipper.askUnit(u)}
+                      <PathLink className={`node ${state}`} open={open} href={href} onLocked={() => skipper.askUnit(u)} onSkip={skipCheck(i, href)}
                         label={`${label}: lesson ${i + 1}${mastered ? ", mastered" : ""}${done ? `, ${done} of 3 stars` : ""}`}
                         lockedLabel={`${label}: locked. Skip ahead to Unit ${u + 1}?`}>
                         {isNext && <span className="node-start">Start</span>}
@@ -143,7 +152,7 @@ export default function Home({ vocab, progress }) {
                 }))}
                 <li>
                   <PathLink className={`node review ${!open ? "locked" : status.complete ? "mastered" : next === lessons.length ? "current" : reviewed ? "done" : "open"}`}
-                    open={open} href={`#/lesson/${u}/review`} onLocked={() => skipper.askUnit(u)}
+                    open={open} href={`#/lesson/${u}/review`} onLocked={() => skipper.askUnit(u)} onSkip={skipCheck(lessons.length, `#/lesson/${u}/review`)}
                     label={`Unit ${u + 1} review: every sign of the unit, mixed`} lockedLabel={`Unit ${u + 1} review: locked. Skip ahead?`}>
                     {open && next === lessons.length && <span className="node-start">Start</span>}
                     <span className="node-face" aria-hidden="true">🏆</span>

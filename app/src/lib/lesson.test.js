@@ -3,7 +3,7 @@ import { badgeList, badgeStats, newBadges } from "./badges.js";
 import { gameStats, XP, xpFor } from "./gamify.js";
 import {
   bestStars, buildLesson, buildUnitReview, buildWeakReview, findPhrase, lessonsOf, lessonStars, pickExercise, planLesson,
-  splitLessons, summariseLesson,
+  splitLessons, summariseLesson, unfinishedBefore,
 } from "./lesson.js";
 import { weakSigns } from "./review.js";
 
@@ -50,6 +50,15 @@ describe("splitting a unit into lessons", () => {
     expect(lessons[0].known).toContain("hello"); // earlier unit
     expect(lessons[0].known).not.toContain("girl"); // later lesson
     expect(lessons[1].known).toContain("girl");
+  });
+  it("lists the earlier lessons not done yet, for the skip confirmation", () => {
+    const lessons = lessonsOf(vocab, 1);
+    expect(unfinishedBefore(lessons, 0, {}, {})).toEqual([]); // the first lesson skips nothing
+    expect(unfinishedBefore(lessons, 1, {}, {})).toEqual([0]);
+    expect(unfinishedBefore(lessons, 2, {}, {})).toEqual([0, 1]); // the unit review
+    expect(unfinishedBefore(lessons, 2, { "u2:1": 2 }, {})).toEqual([1]); // lesson 1 has stars
+    const mastered = Object.fromEntries(lessons[1].signs.map((id) => [id, { mastered: true }]));
+    expect(unfinishedBefore(lessons, 2, { "u2:1": 1 }, mastered)).toEqual([]); // lesson 2's signs mastered
   });
 });
 

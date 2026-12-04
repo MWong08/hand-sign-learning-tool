@@ -4,7 +4,7 @@
 // practises just that sign (one-at-a-time mode).
 import { useSkipAhead } from "../components/SkipDialog.jsx";
 import { ProgressBar, SignVideo } from "../components/ui.jsx";
-import { bestStars, lessonsOf, unitReviewKey } from "../lib/lesson.js";
+import { bestStars, lessonsOf, unfinishedBefore, unitReviewKey } from "../lib/lesson.js";
 import { isUnitUnlocked, unitStatus } from "../lib/progress.js";
 import { labelOf } from "../lib/vocabulary.js";
 import { UNIT_COLORS } from "./Home.jsx";
@@ -32,6 +32,13 @@ export default function UnitPage({ vocab, unitIndex, progress }) {
   const mastered = (l) => l.signs.every((id) => records[id]?.mastered);
   const nextLesson = lessons.findIndex((l) => !stars[l.key] && !mastered(l));
   const startHref = nextLesson === -1 ? `#/lesson/${unitIndex}/review` : `#/lesson/${unitIndex}/${nextLesson}`;
+  // a later lesson with earlier ones not done: confirm the skip before opening it (SkipDialog.jsx)
+  const confirmSkip = (i, href) => (e) => {
+    const earlier = unfinishedBefore(lessons, i, stars, records);
+    if (!earlier.length) return;
+    e.preventDefault();
+    skipper.askLesson(i === lessons.length ? "review" : i, href, earlier);
+  };
   const Stars = ({ n }) => <span className="node-stars" aria-label={`${n} of 3 stars`}>{"★".repeat(n)}<span className="off">{"★".repeat(3 - n)}</span></span>;
 
   return (
@@ -49,7 +56,7 @@ export default function UnitPage({ vocab, unitIndex, progress }) {
       <ol className="lesson-list">
         {lessons.map((l, i) => (
           <li key={l.key}>
-            <a className={`lesson-card ${i === nextLesson ? "next" : ""}`} href={`#/lesson/${unitIndex}/${i}`}>
+            <a className={`lesson-card ${i === nextLesson ? "next" : ""}`} href={`#/lesson/${unitIndex}/${i}`} onClick={confirmSkip(i, `#/lesson/${unitIndex}/${i}`)}>
               <span className="lesson-card-icon" aria-hidden="true">{mastered(l) ? "★" : stars[l.key] ? "✓" : i + 1}</span>
               <span className="lesson-card-text">
                 <strong>Lesson {i + 1}</strong>
@@ -60,7 +67,7 @@ export default function UnitPage({ vocab, unitIndex, progress }) {
           </li>
         ))}
         <li>
-          <a className={`lesson-card review ${nextLesson === -1 ? "next" : ""}`} href={`#/lesson/${unitIndex}/review`}>
+          <a className={`lesson-card review ${nextLesson === -1 ? "next" : ""}`} href={`#/lesson/${unitIndex}/review`} onClick={confirmSkip(lessons.length, `#/lesson/${unitIndex}/review`)}>
             <span className="lesson-card-icon" aria-hidden="true">🏆</span>
             <span className="lesson-card-text">
               <strong>Unit review</strong>
@@ -91,6 +98,7 @@ export default function UnitPage({ vocab, unitIndex, progress }) {
         })}
       </ul>
       <p className="credit">Clips: PopSign ASL v1.0 (Georgia Tech / DPAN), CC BY 4.0</p>
+      {skipper.dialog}
     </section>
   );
 }

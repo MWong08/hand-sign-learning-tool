@@ -138,6 +138,14 @@ export function lessonStars(firstTryShare) {
   return firstTryShare >= 0.9 ? 3 : firstTryShare >= 0.6 ? 2 : 1;
 }
 
+// The lessons before lesson `index` of a unit that are not done yet (no stars and not every sign
+// mastered), as 0-based indices; index = lessons.length means the unit review. Opening a lesson
+// with any of these left asks the learner to confirm the skip (manual testing).
+export function unfinishedBefore(lessons, index, stars, records) {
+  const done = (l) => stars[l.key] > 0 || l.signs.every((id) => records[id]?.mastered);
+  return lessons.slice(0, index).flatMap((l, i) => (done(l) ? [] : [i]));
+}
+
 // Best stars per lesson key, from the log of finished lessons [{ key, stars }]
 export function bestStars(lessonLog) {
   const best = {};

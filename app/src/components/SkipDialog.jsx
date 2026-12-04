@@ -1,4 +1,5 @@
-// Confirmation before skipping ahead to a locked unit or phrase ("jump ahead" in education apps).
+// Confirmation before skipping ahead to a locked unit or phrase ("jump ahead" in education apps),
+// or to a later lesson of an open unit while earlier lessons are not done yet.
 // Skipping opens the item without marking anything as mastered, so the learner can still go back.
 // Escape or "Keep learning in order" cancels; focus starts on the safe choice.
 import { useEffect, useRef, useState } from "react";
@@ -39,6 +40,11 @@ function earlierUnitsText(index) {
   return `Units 1 to ${index}`;
 }
 
+// "Lesson 1" / "Lesson 1 and Lesson 2" / "Lesson 1, Lesson 2 and Lesson 3"
+function listText(items) {
+  return items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
+}
+
 // Shared by the path, unit page and phrase screens:
 //   const skipper = useSkipAhead(vocab, progress);
 //   <button onClick={() => skipper.askUnit(3)}>Skip ahead</button>   ...   {skipper.dialog}
@@ -62,6 +68,20 @@ export function useSkipAhead(vocab, progress) {
         <p>Nothing is marked as mastered, and you can go back to earlier units any time.</p>
       </SkipDialog>
     );
+  } else if (ask?.kind === "lesson") {
+    // a later lesson (or the unit review) in an open unit, with earlier lessons not done yet;
+    // nothing is saved, the lesson is just opened
+    const target = ask.lessonIndex === "review" ? "the unit review" : `Lesson ${ask.lessonIndex + 1}`;
+    const confirm = () => {
+      setAsk(null);
+      window.location.hash = ask.href;
+    };
+    dialog = (
+      <SkipDialog title={`Skip to ${target}?`} confirmLabel={`Skip to ${target}`} onConfirm={confirm} onCancel={cancel}>
+        <p>You haven't done {listText(ask.earlier.map((i) => `Lesson ${i + 1}`))} yet.</p>
+        <p>You can go back to {ask.earlier.length > 1 ? "them" : "it"} any time.</p>
+      </SkipDialog>
+    );
   } else if (ask?.kind === "phrase") {
     const phrase = vocab.phrases[ask.index];
     const missing = phrase.signs.filter((s) => !progress.records[s]?.mastered).map((s) => labelOf(vocab, s));
@@ -80,6 +100,8 @@ export function useSkipAhead(vocab, progress) {
   return {
     askUnit: (index) => setAsk({ kind: "unit", index }),
     askPhrase: (index) => setAsk({ kind: "phrase", index }),
+    // lessonIndex: 0-based or "review"; href: where to go; earlier: unfinished lesson indices
+    askLesson: (lessonIndex, href, earlier) => setAsk({ kind: "lesson", lessonIndex, href, earlier }),
     dialog,
   };
 }
