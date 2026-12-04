@@ -11,6 +11,7 @@ import { buildLexicon, textToSigns } from "../lib/textToSign.js";
 import { labelOf, referenceVideo } from "../lib/vocabulary.js";
 
 const EXAMPLES = ["Hello, my mom", "Where is the dog?", "Dad is thirsty, drink water", "Thank you, bye"];
+const DRAG_TYPE = "application/x-sign-word"; // drag data only this page reads
 let nextKey = 1; // each word in the sentence gets its own key, so the same sign can appear twice
 const item = (signId) => ({ key: nextKey++, signId });
 
@@ -54,13 +55,33 @@ export default function TextToSign({ vocab, progress }) {
   };
 
   // drag and drop: the dragged word travels as JSON { signId } (from the bank) or { from } (a
-  // position in the sentence)
-  const drag = (data) => (e) => {
-    e.dataTransfer.setData("text/plain", JSON.stringify(data));
+  // position in the sentence), under the app's own type. Plain text carries just the word, so a
+  // drop anywhere else that takes text never shows the JSON (UAT: dropping into the text box once
+  // showed {"signId":...} and later drops there did nothing).
+  const drag = (data, word) => (e) => {
+    e.dataTransfer.setData(DRAG_TYPE, JSON.stringify(data));
+    e.dataTransfer.setData("text/plain", word);
     e.dataTransfer.effectAllowed = "copyMove";
   };
   const read = (e) => {
-    try { return JSON.parse(e.dataTransfer.getData("text/plain")); } catch { return null; }
+    try { return JSON.parse(e.dataTransfer.getData(DRAG_TYPE)); } catch { return null; }
+  };
+  // the text box takes a word from the bank too: it is added to the typed sentence (first part of
+  // a label like "Mine / My") and the signs are shown straight away
+  const allowTextDrop = (e) => {
+    if (!e.dataTransfer.types.includes(DRAG_TYPE)) return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect = "copy";
+  };
+  const dropOnText = (e) => {
+    if (!e.dataTransfer.types.includes(DRAG_TYPE)) return; // other text: the browser's own drop
+    e.preventDefault();
+    const d = read(e);
+    if (!d?.signId) return;
+    const value = `${text.trim()} ${labelOf(vocab, d.signId).split("/")[0].trim()}`.trim();
+    setText(value);
+    show(value);
+    e.currentTarget.focus();
   };
   const dropOnSentence = (at) => (e) => {
     e.preventDefault();
@@ -95,7 +116,8 @@ export default function TextToSign({ vocab, progress }) {
 
       <form className="tts-form" onSubmit={submit}>
         <label className="sr-only" htmlFor="tts-text">Sentence</label>
-        <input id="tts-text" type="text" value={text} onChange={(e) => setText(e.target.value)} placeholder="e.g. Hello, my mom" autoComplete="off" />
+        <input id="tts-text" type="text" value={text} onChange={(e) => setText(e.target.value)} placeholder="e.g. Hello, my mom" autoComplete="off"
+          onDragOver={allowTextDrop} onDrop={dropOnText} />
         <button type="submit" className="button primary" disabled={!text.trim()}>Show signs</button>
       </form>
       <p className="tts-examples">
@@ -118,7 +140,7 @@ export default function TextToSign({ vocab, progress }) {
             {sentence.length === 0 && <span className="muted">Drag words here, or tap them in the word bank below.</span>}
             {sentence.map((w, i) => (
               <span key={w.key} className={`tts-word ${i === player.index && player.playing ? "current" : ""}`} draggable
-                onDragStart={drag({ from: i })} onDragOver={(e) => e.preventDefault()} onDrop={dropOnSentence(i)}>
+                onDragStart={drag({ from: i }, labelOf(vocab, w.signId))} onDragOver={(e) => e.preventDefault()} onDrop={dropOnSentence(i)}>
                 <button type="button" className="tts-word-play" onClick={() => player.playFrom(i)} aria-label={`Play from ${labelOf(vocab, w.signId)}`}>
                   {labelOf(vocab, w.signId)}
                 </button>
@@ -144,7 +166,7 @@ export default function TextToSign({ vocab, progress }) {
                 <h3>{unit.title}</h3>
                 <div className="tts-chips">
                   {signs.map((s) => (
-                    <button key={s.id} type="button" className="chip tts-bank-word" draggable onDragStart={drag({ signId: s.id })}
+                    <button key={s.id} type="button" className="chip tts-bank-word" draggable onDragStart={drag({ signId: s.id }, s.label)}
                       onClick={() => add(s.id)} aria-label={`Add ${s.label}`}>
                       {s.label}
                     </button>
