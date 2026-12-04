@@ -98,10 +98,12 @@ export default function Home({ vocab, progress }) {
           const lessons = lessonsOf(vocab, u);
           const allMastered = (signs) => signs.every((id) => records[id]?.mastered);
           // the next step in the current unit: the first lesson not done yet, then the unit review
+          // (only until it has been done once: manual testing found "Start" left on a finished review)
+          const reviewed = stars[unitReviewKey(unit)] > 0;
           let next = -1;
           if (u === currentUnit) {
             next = lessons.findIndex((l) => !stars[l.key] && !allMastered(l.signs));
-            if (next === -1 && !status.complete) next = lessons.length;
+            if (next === -1 && !status.complete && !reviewed) next = lessons.length;
           }
           return (
             <li key={unit.id} className={`path-unit ${open ? "" : "locked"}`} style={{ "--unit": color }}>
@@ -140,14 +142,14 @@ export default function Home({ vocab, progress }) {
                   );
                 }))}
                 <li>
-                  <PathLink className={`node review ${!open ? "locked" : status.complete ? "mastered" : next === lessons.length ? "current" : "open"}`}
+                  <PathLink className={`node review ${!open ? "locked" : status.complete ? "mastered" : next === lessons.length ? "current" : reviewed ? "done" : "open"}`}
                     open={open} href={`#/lesson/${u}/review`} onLocked={() => skipper.askUnit(u)}
                     label={`Unit ${u + 1} review: every sign of the unit, mixed`} lockedLabel={`Unit ${u + 1} review: locked. Skip ahead?`}>
                     {open && next === lessons.length && <span className="node-start">Start</span>}
                     <span className="node-face" aria-hidden="true">🏆</span>
                   </PathLink>
                   <span className="node-label" aria-hidden="true">
-                    <span className="node-kicker">Unit review{stars[unitReviewKey(unit)] > 0 && <> <Stars n={stars[unitReviewKey(unit)]} /></>}</span>
+                    <span className="node-kicker">Unit review{reviewed && <> <Stars n={stars[unitReviewKey(unit)]} /></>}</span>
                     <strong>All {unit.signs.length} signs</strong>
                   </span>
                 </li>

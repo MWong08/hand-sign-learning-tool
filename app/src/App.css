@@ -184,7 +184,12 @@ button.unit-banner { width: 100%; text-align: left; }
 }
 .node:active { transform: translateY(5px); box-shadow: 0 2px 0 var(--unit-dark); }
 .node-face { font-size: 1.7rem; line-height: 1; }
-.node.open .node-face { opacity: 0.85; }
+/* not started yet (other than "next up"): greyed out, with a hint of the unit's colour so it still
+   differs from a locked circle */
+.node.open { background: color-mix(in srgb, var(--unit) 22%, var(--locked)); box-shadow: 0 7px 0 color-mix(in srgb, var(--unit) 22%, var(--locked-dark)); }
+.node.open .node-face { opacity: 0.6; }
+.node.open:active { box-shadow: 0 2px 0 color-mix(in srgb, var(--unit) 22%, var(--locked-dark)); }
+.node.legend-node.open { box-shadow: 0 4px 0 color-mix(in srgb, var(--unit) 22%, var(--locked-dark)); }
 .node.started { background: color-mix(in srgb, var(--unit) 75%, white); }
 .node.mastered { background: var(--gold); box-shadow: 0 7px 0 var(--gold-dark); }
 .node.mastered .node-face { font-size: 2rem; }
