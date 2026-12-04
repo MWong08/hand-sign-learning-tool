@@ -1,7 +1,7 @@
 import ColourGuide from "../components/ColourGuide.jsx";
 
 // Getting started (IR NFR "beginner accessibility": usable with no prior signing experience).
-export default function Help({ vocab }) {
+export default function Help() {
   return (
     <section className="help">
       <h2>Getting started</h2>
@@ -74,7 +74,7 @@ export default function Help({ vocab }) {
       </p>
 
       <h3>Colours and icons</h3>
-      <ColourGuide open units={vocab.units} />
+      <ColourGuide open />
 
       <h3>Good to know</h3>
       <ul>

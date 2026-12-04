@@ -483,10 +483,8 @@ label.setting input { width: 22px; height: 22px; accent-color: var(--brand); }
 .node.legend-node.current { outline-width: 3px; outline-offset: 2px; }
 .node.legend-node .node-face { font-size: 1rem; }
 .legend-note { margin: 0; font-size: 0.82rem; font-weight: 700; }
-.legend.units { gap: 6px 14px; }
-.legend.units li { gap: 6px; font-size: 0.82rem; }
-.legend.units .muted { font-weight: 700; }
-.unit-swatch { width: 14px; height: 14px; border-radius: 50%; flex: none; }
+.unit-colours { display: flex; align-items: center; gap: 8px; }
+.unit-rainbow { width: 96px; height: 10px; border-radius: 999px; flex: none; }
 /* home: daily goal, colour guide and modes above the path (beside it on wide screens) */
 .home-side { display: grid; gap: 8px; margin-bottom: 18px; }
 .home-side .daily-card { margin: 0; }

@@ -56,7 +56,7 @@ export default function Home({ vocab, progress }) {
           </div>
         </div>
 
-        <ColourGuide units={vocab.units} />
+        <ColourGuide />
 
         <div className="home-modes">
         <h2 className="section-title">Beyond single words</h2>

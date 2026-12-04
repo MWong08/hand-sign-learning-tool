@@ -78,7 +78,7 @@ export default function App() {
       page = <ProgressPage vocab={vocab} progress={progress} />;
       break;
     case "help":
-      page = <Help vocab={vocab} />;
+      page = <Help />;
       break;
     case "settings":
       page = <Settings progress={progress} />;
