@@ -133,6 +133,24 @@ export function lessonsOf(vocab, unitIndex) {
 
 export const unitReviewKey = (unit) => `${unit.id}:review`;
 
+// Where each phrase sits on the path: after the first lesson by which all of its signs have been
+// taught. Returns { "unitIndex:lessonIndex": [phrase indices] } (a phrase whose signs are never all
+// taught is left out).
+export function phraseStops(vocab) {
+  const stops = {};
+  const placed = new Set();
+  vocab.units.forEach((_, u) => {
+    for (const l of lessonsOf(vocab, u)) {
+      vocab.phrases.forEach((p, k) => {
+        if (placed.has(k) || !p.signs.every((s) => l.known.includes(s))) return;
+        placed.add(k);
+        (stops[`${u}:${l.lessonIndex}`] ??= []).push(k);
+      });
+    }
+  });
+  return stops;
+}
+
 // Stars for a finished lesson, from the share of exercises answered correctly at the first try.
 export function lessonStars(firstTryShare) {
   return firstTryShare >= 0.9 ? 3 : firstTryShare >= 0.6 ? 2 : 1;

@@ -1,14 +1,16 @@
 // Home: the curriculum as a learning path (IR FR4). Each unit is a coloured banner followed by
-// a trail of round buttons, one per sign, then the unit review; units unlock in order as the
-// previous one is mastered. Signs are taught in lessons of 2-4 (lib/lesson.js): a sign's button
-// opens its lesson, the first sign of each lesson is marked "Lesson N" (with its stars), and the
-// next lesson is marked "Start". Supervisor meeting 2 found the path too long; the follow-up
-// sketch asked to keep every sign but zigzag them left and right, closer together (each button
-// beside the last one rather than below it), with a line joining them (App.css .trail.zigzag).
+// a trail of round buttons, then the unit review; units unlock in order as the previous one is
+// mastered. Signs are taught in lessons of 2-4 (lib/lesson.js), one button per lesson, with its
+// signs named beside it and a dot per sign (gold once mastered), so every sign stays on the path
+// (supervisor's sketch) while one tap = one lesson (manual testing: one lesson used to show as
+// 2-4 buttons). The next lesson is marked "Start". A 💬 phrase stop follows the lesson that
+// teaches a phrase's last sign (lib/lesson.js phraseStops; one stop per lesson, however many
+// phrases). Supervisor meeting 2 found the path too long: the buttons zigzag left and right,
+// joined by a line (App.css .trail.zigzag).
 // Before the path (beside it on wide screens): daily goal, colour guide, weak-sign review, phrases, quiz, free signing and text to sign.
 import ColourGuide from "../components/ColourGuide.jsx";
 import { useSkipAhead } from "../components/SkipDialog.jsx";
-import { bestStars, lessonsOf, unfinishedBefore, unitReviewKey } from "../lib/lesson.js";
+import { bestStars, lessonsOf, phraseStops, unfinishedBefore, unitReviewKey } from "../lib/lesson.js";
 import { isPhraseUnlocked, isUnitUnlocked, unitStatus } from "../lib/progress.js";
 import { weakSigns } from "../lib/review.js";
 import { labelOf } from "../lib/vocabulary.js";
@@ -38,6 +40,9 @@ export default function Home({ vocab, progress }) {
   const skipper = useSkipAhead(vocab, progress);
   const phrasesOpen = vocab.phrases.filter((p) => isPhraseUnlocked(p, records, unlockAll, skipped)).length;
   const newcomer = Object.keys(records).length === 0;
+  const stops = phraseStops(vocab);
+  const phrasesDone = new Set(progress.lessons.map((l) => l.key));
+  const phraseText = (p) => p.english.replace(/\s*\([^)]*\)/g, ""); // "Hello, (this is) my mom." -> "Hello, my mom."
   // the "current" unit: first unlocked one not yet complete
   const currentUnit = vocab.units.findIndex((u, i) => isUnitUnlocked(vocab.units, i, records, unlockAll, skipped) && !unitStatus(u, records).complete);
 
@@ -124,32 +129,60 @@ export default function Home({ vocab, progress }) {
                   {status.complete ? "🏆" : open ? `${status.mastered}/${status.total}` : "🔒 Skip ahead"}
                 </span>
               </PathLink>
-              {/* every sign is a step on the path, zigzagging left and right (supervisor's sketch) */}
+              {/* one button per lesson, zigzagging left and right (supervisor's sketch), with phrase stops */}
               <ol className="trail zigzag">
-                {lessons.flatMap((l, i) => l.signs.map((id, k) => {
+                {lessons.flatMap((l, i) => {
                   const done = stars[l.key] ?? 0;
-                  const mastered = Boolean(records[id]?.mastered);
-                  const first = k === 0;
-                  const isNext = open && i === next && first;
-                  // only the lesson's first circle (with "Start") is "next up"; its other signs stay grey until done
-                  const state = !open ? "locked" : mastered ? "mastered" : i === next && first ? "current" : done ? "done" : "open";
-                  const href = first ? `#/lesson/${u}/${i}` : `#/lesson/${u}/${i}/${id}`;
-                  const label = labelOf(vocab, id);
-                  return (
-                    <li key={id}>
+                  const allDone = allMastered(l.signs);
+                  const masteredCount = l.signs.filter((id) => records[id]?.mastered).length;
+                  const isNext = open && i === next;
+                  const state = !open ? "locked" : allDone ? "mastered" : isNext ? "current" : done ? "done" : "open";
+                  const href = `#/lesson/${u}/${i}`;
+                  const names = l.signs.map((id) => labelOf(vocab, id));
+                  const items = [(
+                    <li key={l.key}>
                       <PathLink className={`node ${state}`} open={open} href={href} onLocked={() => skipper.askUnit(u)} onSkip={skipCheck(i, href)}
-                        label={`${label}: lesson ${i + 1}${mastered ? ", mastered" : ""}${done ? `, ${done} of 3 stars` : ""}`}
-                        lockedLabel={`${label}: locked. Skip ahead to Unit ${u + 1}?`}>
+                        label={`Lesson ${i + 1}: ${names.join(", ")}. ${masteredCount} of ${names.length} signs mastered${done ? `, ${done} of 3 stars` : ""}`}
+                        lockedLabel={`Lesson ${i + 1}: ${names.join(", ")}. Locked. Skip ahead to Unit ${u + 1}?`}>
                         {isNext && <span className="node-start">Start</span>}
-                        <span className="node-face" aria-hidden="true">{state === "locked" ? "🔒" : mastered ? "★" : done ? "✓" : "✋"}</span>
+                        <span className="node-face" aria-hidden="true">{state === "locked" ? "🔒" : allDone ? "★" : done ? "✓" : "✋"}</span>
                       </PathLink>
                       <span className="node-label" aria-hidden="true">
-                        {first && <span className="node-kicker">Lesson {i + 1}{done > 0 && <> <Stars n={done} /></>}</span>}
-                        <strong>{label}</strong>
+                        <span className="node-kicker">Lesson {i + 1}{done > 0 && <> <Stars n={done} /></>}</span>
+                        <strong>{names.join(" · ")}</strong>
+                        <span className="node-dots">{l.signs.map((id) => <span key={id} className={records[id]?.mastered ? "on" : ""} />)}</span>
                       </span>
                     </li>
-                  );
-                }))}
+                  )];
+                  // the phrases this lesson completes: one stop (several would crowd the path, e.g. 9 in Unit 8);
+                  // one phrase opens it, several open the Phrases page
+                  const group = (stops[`${u}:${i}`] ?? []).map((k) => ({ k, phrase: vocab.phrases[k] }));
+                  if (group.length) {
+                    const ready = group.filter(({ phrase }) => isPhraseUnlocked(phrase, records, unlockAll, skipped));
+                    const allDone = group.every(({ phrase }) => phrasesDone.has(`phrase:${phrase.gloss}`));
+                    const single = group.length === 1 ? group[0] : null;
+                    const first = phraseText(group[0].phrase);
+                    const what = single ? `Phrase “${first}”` : `${group.length} phrases: ${group.map(({ phrase }) => phraseText(phrase)).join(" ")}`;
+                    // a single phrase whose signs aren't all mastered asks first, as on the Phrases page
+                    const canOpen = open && (!single || ready.length > 0);
+                    items.push(
+                      <li key={`phrases-${i}`}>
+                        <PathLink className={`node phrase ${!open ? "locked" : allDone ? "done" : ready.length ? "" : "open"}`} open={canOpen}
+                          href={single ? `#/phrase/${single.k}` : "#/phrases"} onLocked={() => (open ? skipper.askPhrase(single.k) : skipper.askUnit(u))}
+                          label={`${what}${allDone ? ", done" : ""}`}
+                          lockedLabel={open ? `${what}: try it before mastering its signs?` : `${what}: locked. Skip ahead?`}>
+                          <span className="node-face" aria-hidden="true">{open ? "💬" : "🔒"}</span>
+                        </PathLink>
+                        <span className="node-label" aria-hidden="true">
+                          <span className="node-kicker">{single ? "Phrase" : `${group.length} phrases`}{allDone && " ✓"}</span>
+                          <strong>{first}</strong>
+                          {!single && <span className="node-more">+ {group.length - 1} more</span>}
+                        </span>
+                      </li>,
+                    );
+                  }
+                  return items;
+                })}
                 <li>
                   <PathLink className={`node review ${!open ? "locked" : status.complete ? "mastered" : next === lessons.length ? "current" : reviewed ? "done" : "open"}`}
                     open={open} href={`#/lesson/${u}/review`} onLocked={() => skipper.askUnit(u)} onSkip={skipCheck(lessons.length, `#/lesson/${u}/review`)}

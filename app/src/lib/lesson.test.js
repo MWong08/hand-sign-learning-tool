@@ -234,3 +234,17 @@ describe("gamification", () => {
     expect(newBadges(before, after).map((b) => b.id)).toEqual(["first-sign", "first-lesson", "perfect", "mastered-5", "unit", "phrase"]);
   });
 });
+
+describe("phrase stops on the path", () => {
+  it("puts each phrase after the first lesson that has taught all its signs", async () => {
+    const { phraseStops } = await import("./lesson.js");
+    const v = {
+      units: [{ id: "a", signs: [{ id: "hello" }, { id: "bye" }, { id: "please" }, { id: "yes" }, { id: "no" }] },
+        { id: "b", signs: [{ id: "mom" }, { id: "dad" }] }],
+      phrases: [{ gloss: "HELLO MOM", signs: ["hello", "mom"] }, { gloss: "YES NO", signs: ["yes", "no"] }, { gloss: "CAT", signs: ["cat"] }],
+    };
+    const lessonsA = lessonsOf(v, 0);
+    const withYesNo = lessonsA.findIndex((l) => l.known.includes("yes") && l.known.includes("no"));
+    expect(phraseStops(v)).toEqual({ [`0:${withYesNo}`]: [1], "1:0": [0] }); // CAT is never taught: left out
+  });
+});

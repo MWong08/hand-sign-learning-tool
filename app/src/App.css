@@ -762,6 +762,32 @@ html { scroll-padding-bottom: 96px; }
   .trail.zigzag .node-label { max-width: 96px; font-size: 0.78rem; }
 }
 .trail.zigzag:has(li:first-child .node-start) { padding-top: 50px; }
+/* one button per lesson (manual testing): bigger buttons and a longer step, so the shorter path
+   doesn't look empty; the joining line and the labels start at the bigger button's centre (37px) */
+.trail.zigzag { --step: 104px; }
+.trail.zigzag .node { width: 84px; height: 74px; }
+.trail.zigzag .node .node-face { font-size: 2rem; }
+.trail.zigzag li:not(:last-child)::before, .trail.zigzag .node-label { top: 37px; }
+.trail.zigzag .node-label { right: calc(50% + 52px); }
+.trail.zigzag li:nth-child(even) .node-label { left: calc(50% + 52px); }
+/* a dot per sign in the lesson, gold once mastered */
+.node-dots { display: flex; gap: 4px; margin-top: 3px; }
+.trail.zigzag li:nth-child(odd) .node-dots { justify-content: flex-end; }
+.node-dots span { width: 8px; height: 8px; border-radius: 50%; background: var(--border-strong); }
+.node-dots span.on { background: var(--gold); }
+/* phrase stops: rounded squares, so they read as different from lessons */
+.trail.zigzag .node.phrase { border-radius: 24px; }
+.node.phrase .node-face { font-size: 1.7rem; }
+.node-more { font-size: 0.78rem; color: var(--muted); }
+/* phones: smaller buttons and a tighter zigzag, so the labels fit beside them */
+@media (max-width: 420px) {
+  .trail.zigzag { --dx: 38px; --step: 96px; }
+  .trail.zigzag .node { width: 72px; height: 64px; }
+  .trail.zigzag .node .node-face { font-size: 1.7rem; }
+  .trail.zigzag li:not(:last-child)::before, .trail.zigzag .node-label { top: 32px; }
+  .trail.zigzag .node-label { right: calc(50% + 44px); max-width: 104px; }
+  .trail.zigzag li:nth-child(even) .node-label { left: calc(50% + 44px); }
+}
 .free-intro { display: grid; justify-items: center; text-align: center; gap: 10px; padding: 28px 20px; max-width: 560px; margin: 8px auto 0; }
 .free-intro p { margin: 0; color: var(--muted); }
 .free-intro-icon { font-size: 2.6rem; }
