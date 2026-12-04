@@ -5,7 +5,7 @@
 // next lesson is marked "Start". Supervisor meeting 2 found the path too long; the follow-up
 // sketch asked to keep every sign but zigzag them left and right, closer together (each button
 // beside the last one rather than below it), with a line joining them (App.css .trail.zigzag).
-// Beside the path: weak-sign review, phrases, quiz, free signing and text to sign.
+// Before the path (beside it on wide screens): daily goal, colour guide, weak-sign review, phrases, quiz, free signing and text to sign.
 import ColourGuide from "../components/ColourGuide.jsx";
 import { useSkipAhead } from "../components/SkipDialog.jsx";
 import { bestStars, lessonsOf, unitReviewKey } from "../lib/lesson.js";
@@ -41,19 +41,54 @@ export default function Home({ vocab, progress }) {
 
   return (
     <section className="home">
-      <div className="daily-card">
-        <div>
-          <h1>{newcomer ? "Welcome! Let's learn to sign 👋" : game.goalMet ? "Daily goal reached! 🎉" : "Keep it going!"}</h1>
-          <p className="muted">
-            {newcomer
-              ? <>Real-time feedback on your American Sign Language, right from your camera. New here? <a href="#/help">Set up in 1 minute</a>.</>
-              : <>Daily goal: <strong>{Math.min(game.todayXp, game.goal)} / {game.goal} XP</strong>{game.streak > 0 && <> · 🔥 {game.streak}-day streak</>}</>}
-          </p>
-          <div className="goal-bar" aria-hidden="true"><span style={{ width: `${Math.min(100, (game.todayXp / game.goal) * 100)}%` }} /></div>
+      {/* daily goal, colour guide and the other modes come first (UAT: they were only reached by
+          scrolling past the whole path); on wide screens they sit beside the path instead */}
+      <div className="home-side">
+        <div className="daily-card">
+          <div>
+            <h1>{newcomer ? "Welcome! Let's learn to sign 👋" : game.goalMet ? "Daily goal reached! 🎉" : "Keep it going!"}</h1>
+            <p className="muted">
+              {newcomer
+                ? <>Real-time feedback on your American Sign Language, right from your camera. New here? <a href="#/help">Set up in 1 minute</a>.</>
+                : <>Daily goal: <strong>{Math.min(game.todayXp, game.goal)} / {game.goal} XP</strong>{game.streak > 0 && <> · 🔥 {game.streak}-day streak</>}</>}
+            </p>
+            <div className="goal-bar" aria-hidden="true"><span style={{ width: `${Math.min(100, (game.todayXp / game.goal) * 100)}%` }} /></div>
+          </div>
+        </div>
+
+        <ColourGuide units={vocab.units} />
+
+        <div className="home-modes">
+        <h2 className="section-title">Beyond single words</h2>
+        <div className="mode-tiles">
+          <a className="mode-tile review" href="#/review">
+            <span className="mode-icon" aria-hidden="true">🔁</span>
+            <span className="mode-name">Practise weak signs</span>
+            <span className="mode-desc">{toReview ? `${toReview} sign${toReview > 1 ? "s" : ""} to go over again, with a side-by-side replay.` : "Signs you find hard will show up here."}</span>
+          </a>
+          <a className="mode-tile phrases" href="#/phrases">
+            <span className="mode-icon" aria-hidden="true">💬</span>
+            <span className="mode-name">Phrases</span>
+            <span className="mode-desc">Sign short phrases like “Hello, my mom”. {phrasesOpen} of {vocab.phrases.length} unlocked.</span>
+          </a>
+          <a className="mode-tile quiz" href="#/quiz">
+            <span className="mode-icon" aria-hidden="true">🎯</span>
+            <span className="mode-name">Quiz</span>
+            <span className="mode-desc">Sign words from memory. The answer appears after you try.</span>
+          </a>
+          <a className="mode-tile free" href="#/free">
+            <span className="mode-icon" aria-hidden="true">✋</span>
+            <span className="mode-name">Free signing</span>
+            <span className="mode-desc">Sign any words in any order and watch them appear.</span>
+          </a>
+          <a className="mode-tile translate" href="#/translate">
+            <span className="mode-icon" aria-hidden="true">🔤</span>
+            <span className="mode-name">Text to sign</span>
+            <span className="mode-desc">Type or drag words into a sentence and watch it signed.</span>
+          </a>
+        </div>
         </div>
       </div>
-
-      <ColourGuide />
 
       <ol className="path">
         {vocab.units.map((unit, u) => {
@@ -129,36 +164,6 @@ export default function Home({ vocab, progress }) {
         })}
       </ol>
 
-      <div className="home-modes">
-      <h2 className="section-title">Beyond single words</h2>
-      <div className="mode-tiles">
-        <a className="mode-tile review" href="#/review">
-          <span className="mode-icon" aria-hidden="true">🔁</span>
-          <span className="mode-name">Practise weak signs</span>
-          <span className="mode-desc">{toReview ? `${toReview} sign${toReview > 1 ? "s" : ""} to go over again, with a side-by-side replay.` : "Signs you find hard will show up here."}</span>
-        </a>
-        <a className="mode-tile phrases" href="#/phrases">
-          <span className="mode-icon" aria-hidden="true">💬</span>
-          <span className="mode-name">Phrases</span>
-          <span className="mode-desc">Sign short phrases like “Hello, my mom”. {phrasesOpen} of {vocab.phrases.length} unlocked.</span>
-        </a>
-        <a className="mode-tile quiz" href="#/quiz">
-          <span className="mode-icon" aria-hidden="true">🎯</span>
-          <span className="mode-name">Quiz</span>
-          <span className="mode-desc">Sign words from memory. The answer appears after you try.</span>
-        </a>
-        <a className="mode-tile free" href="#/free">
-          <span className="mode-icon" aria-hidden="true">✋</span>
-          <span className="mode-name">Free signing</span>
-          <span className="mode-desc">Sign any words in any order and watch them appear.</span>
-        </a>
-        <a className="mode-tile translate" href="#/translate">
-          <span className="mode-icon" aria-hidden="true">🔤</span>
-          <span className="mode-name">Text to sign</span>
-          <span className="mode-desc">Type or drag words into a sentence and watch it signed.</span>
-        </a>
-      </div>
-      </div>
       {skipper.dialog}
     </section>
   );

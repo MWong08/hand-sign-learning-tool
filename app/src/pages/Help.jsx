@@ -1,7 +1,7 @@
 import ColourGuide from "../components/ColourGuide.jsx";
 
 // Getting started (IR NFR "beginner accessibility": usable with no prior signing experience).
-export default function Help() {
+export default function Help({ vocab }) {
   return (
     <section className="help">
       <h2>Getting started</h2>
@@ -62,6 +62,9 @@ export default function Help() {
         them on a phone), and the app plays the signs one after another. Only the app's words have videos.
       </p>
 
+      <h3>5. Quiz</h3>
+      <p>Sign words from memory. The reference video is shown only after you answer.</p>
+
       <h3>Your preferences</h3>
       <p>
         In <a href="#/settings">More</a> you can set your <strong>dominant hand</strong> (left flips the demo videos
@@ -71,10 +74,7 @@ export default function Help() {
       </p>
 
       <h3>Colours and icons</h3>
-      <ColourGuide open />
-
-      <h3>5. Quiz</h3>
-      <p>Sign words from memory. The reference video is shown only after you answer.</p>
+      <ColourGuide open units={vocab.units} />
 
       <h3>Good to know</h3>
       <ul>
