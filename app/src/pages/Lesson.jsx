@@ -87,6 +87,9 @@ function LessonRunner({ vocab, progress, plan, target }) {
   // "Try again" on a sign's result: sign the same exercise once more, even after a correct answer
   const [retrying, setRetrying] = useState(false);
   const retryingRef = useRef(false);
+  // "Show the sign" on a from-memory exercise: the queue position where the hint was used
+  const [hintAt, setHintAt] = useState(null);
+  const hintRef = useRef(null);
   const startedAt = useRef(Date.now());
   // badges held when the lesson started, to announce new ones at the end
   const [badgesBefore] = useState(() => badgeList(badgeStats(vocab, progress.attempts, progress.records, progress.lessons, progress.game)));
@@ -175,7 +178,7 @@ function LessonRunner({ vocab, progress, plan, target }) {
       setRetrying(false);
       setPhase("result");
       if (outcome.verdict !== "unclear") {
-        save({ signId: cur.signId, mode: "lesson", exercise: cur.type, verdict: outcome.verdict,
+        save({ signId: cur.signId, mode: "lesson", exercise: cur.type, hinted: hintRef.current === p || undefined, verdict: outcome.verdict,
           closeness: outcome.closeness, issues: outcome.issues, framing: framing.active });
       }
     }
@@ -231,6 +234,15 @@ function LessonRunner({ vocab, progress, plan, target }) {
   useEffect(() => {
     if (pos > 0 && detecting && CAMERA_TYPES.has(queueRef.current[pos]?.type)) countdown();
   }, [pos]); // eslint-disable-line react-hooks/exhaustive-deps -- only when the exercise changes
+
+  // "sign it from memory": the learner can reveal the video if they're stuck (a hint).
+  // The attempt is saved with hinted: true; the exercise stays in the lesson as normal.
+  const showHint = () => {
+    hintRef.current = pos;
+    setHintAt(pos);
+    progress.logAction("hint", page);
+  };
+  const hinted = hintAt === pos;
 
   const answerPick = (option) => {
     if (entriesRef.current[pos]?.tries.length) return;
@@ -302,9 +314,15 @@ function LessonRunner({ vocab, progress, plan, target }) {
       <div className={`practice-grid ${camera ? "" : "no-camera"}`}>
         <div className="exercise-main">
           {ex.type === "watch" && <ReferencePanel signId={ex.signId} label={label} template={template} />}
-          {ex.type === "recall" && (lastTry && lastTry.verdict !== "unclear"
+          {ex.type === "recall" && ((lastTry && lastTry.verdict !== "unclear") || hinted
             ? <ReferencePanel signId={ex.signId} label={label} template={template} />
-            : <div className="quiz-hidden card"><span className="empty-emoji" aria-hidden="true">🤔</span>Sign it from memory. The video appears afterwards.</div>)}
+            : (
+              <div className="quiz-hidden card">
+                <span className="empty-emoji" aria-hidden="true">🤔</span>
+                Sign it from memory. The video appears afterwards.
+                <button type="button" className="button hint-button" onClick={showHint}>💡 Stuck? Show the sign</button>
+              </div>
+            ))}
           {ex.type === "phrase" && (
             <PhraseVideo signs={ex.phrase.signs} labels={phraseLabels}
               current={pipeline.detecting && phraseResults.length < ex.phrase.signs.length ? phraseResults.length : null} />

@@ -18,7 +18,8 @@ export default function Help() {
       <p>
         Each unit is split into short <strong>lessons</strong> of 2–4 signs. In a lesson every new sign comes back
         several times: you copy it from the video, pick it out of a few clips, sign it from memory, and use it in a
-        phrase. Anything you miss comes back once more at the end.
+        phrase. Stuck on one from memory? Press <strong>💡 Show the sign</strong> to see the video. Anything you miss
+        comes back once more at the end.
       </p>
       <p>
         At the end you get <strong>1–3 stars</strong>, XP and a review of every sign. Press
