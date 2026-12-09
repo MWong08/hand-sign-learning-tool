@@ -104,7 +104,7 @@ export default function Practice({ vocab, unitIndex, signIndex, progress }) {
           {pipeline.detecting && (phase === "signing" || !result) && (
             <div className={`coach ${phase}`}>
               <span className="coach-icon" aria-hidden="true">{phase === "signing" ? "👀" : "✋"}</span>
-              {phase === "signing" ? "Watching… lower your hand when you finish." : "Raise one hand, sign, then lower your hand."}
+              {phase === "signing" ? "Watching… take your hand out of view when you finish." : "Raise one hand, sign, then take it out of view."}
             </div>
           )}
         </div>

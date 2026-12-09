@@ -334,7 +334,7 @@ function LessonRunner({ vocab, progress, plan, target }) {
           {camera && pipeline.detecting && phase !== "result" && ex.type !== "phrase" && (
             <div className={`coach ${phase}`}>
               <span className="coach-icon" aria-hidden="true">{phase === "signing" ? "👀" : "✋"}</span>
-              {phase === "signing" ? "Watching… lower your hand when you finish." : "Raise one hand, sign, then lower your hand."}
+              {phase === "signing" ? "Watching… take your hand out of view when you finish." : "Raise one hand, sign, then take it out of view."}
             </div>
           )}
           {ex.type === "phrase" && pipeline.detecting && phraseResults.length < ex.phrase.signs.length && (

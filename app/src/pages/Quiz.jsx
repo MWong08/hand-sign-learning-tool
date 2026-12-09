@@ -134,7 +134,7 @@ export default function Quiz({ vocab, progress }) {
           {pipeline.detecting && !answer && (
             <div className={`coach ${signing ? "signing" : "waiting"}`}>
               <span className="coach-icon" aria-hidden="true">{signing ? "👀" : "✋"}</span>
-              {signing ? "Watching… lower your hand when you finish." : "Raise one hand, sign, then lower your hand."}
+              {signing ? "Watching… take your hand out of view when you finish." : "Raise one hand, sign, then take it out of view."}
             </div>
           )}
         </div>

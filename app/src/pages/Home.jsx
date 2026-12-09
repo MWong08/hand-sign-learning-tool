@@ -7,12 +7,16 @@
 // teaches a phrase's last sign (lib/lesson.js phraseStops; one stop per lesson, however many
 // phrases). Supervisor meeting 2 found the path too long: the buttons zigzag left and right,
 // joined by a line (App.css .trail.zigzag).
+// First visit: the tutorial is offered once in a dialog (TutorialOffer.jsx); afterwards it is under More.
 // Before the path (beside it on wide screens): daily goal, colour guide, weak-sign review, phrases, quiz, free signing and text to sign.
 import ColourGuide from "../components/ColourGuide.jsx";
+import TutorialOffer from "../components/TutorialOffer.jsx";
+import { usePreference } from "../components/ui.jsx";
 import { useSkipAhead } from "../components/SkipDialog.jsx";
 import { bestStars, lessonsOf, phraseStops, unfinishedBefore, unitReviewKey } from "../lib/lesson.js";
 import { isPhraseUnlocked, isUnitUnlocked, unitStatus } from "../lib/progress.js";
 import { weakSigns } from "../lib/review.js";
+import { SEEN_KEY } from "../lib/tutorial.js";
 import { labelOf } from "../lib/vocabulary.js";
 
 export const UNIT_COLORS = ["#22a35a", "#1d8fe0", "#9b51e0", "#e8590c", "#d6336c", "#0ca678", "#f59f00", "#5c7cfa"];
@@ -38,6 +42,7 @@ export default function Home({ vocab, progress }) {
   const toReview = weakSigns(attempts, unlockedSigns).length;
   const firstLocked = vocab.units.findIndex((_, k) => !isUnitUnlocked(vocab.units, k, records, unlockAll, skipped));
   const skipper = useSkipAhead(vocab, progress);
+  const [tutorialSeen] = usePreference(SEEN_KEY, false);
   const phrasesOpen = vocab.phrases.filter((p) => isPhraseUnlocked(p, records, unlockAll, skipped)).length;
   const newcomer = Object.keys(records).length === 0;
   const stops = phraseStops(vocab);
@@ -56,7 +61,7 @@ export default function Home({ vocab, progress }) {
             <h1>{newcomer ? "Welcome! Let's learn to sign 👋" : game.goalMet ? "Daily goal reached! 🎉" : "Keep it going!"}</h1>
             <p className="muted">
               {newcomer
-                ? <>Real-time feedback on your American Sign Language, right from your camera. New here? <a href="#/help">Set up in 1 minute</a>.</>
+                ? <>Real-time feedback on your American Sign Language, right from your camera. New here? <a href="#/tutorial">Take the 1-minute tutorial</a>.</>
                 : <>Daily goal: <strong>{Math.min(game.todayXp, game.goal)} / {game.goal} XP</strong>{game.streak > 0 && <> · 🔥 {game.streak}-day streak</>}</>}
             </p>
             <div className="goal-bar" aria-hidden="true"><span style={{ width: `${Math.min(100, (game.todayXp / game.goal) * 100)}%` }} /></div>
@@ -209,6 +214,7 @@ export default function Home({ vocab, progress }) {
       </ol>
 
       {skipper.dialog}
+      {!tutorialSeen && <TutorialOffer progress={progress} />}
     </section>
   );
 }

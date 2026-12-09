@@ -31,7 +31,8 @@ function CameraLoading({ step }) {
   );
 }
 
-export default function CameraView({ videoRef, canvasRef, status, error, loadingStep = "models", framing, detecting, start, pause, count = 0, onRestart, restartLabel = "Restart" }) {
+// overlay: optional guide drawn over the picture (the tutorial's "your hand here" outline).
+export default function CameraView({ videoRef, canvasRef, status, error, loadingStep = "models", framing, detecting, start, pause, count = 0, onRestart, restartLabel = "Restart", overlay = null }) {
   const ready = status === "ready";
   return (
     <div className="camera-block">
@@ -40,6 +41,7 @@ export default function CameraView({ videoRef, canvasRef, status, error, loading
           <video ref={videoRef} playsInline muted />
           <canvas ref={canvasRef} />
         </div>
+        {ready && overlay}
         {ready && framing?.ready && (framing.issue
           ? <p className="framing-tip" role="status">{framing.issue.message}</p>
           : <p className="framing-ok" role="status" aria-label="Camera set-up looks good">✓ Good set-up</p>)}

@@ -846,3 +846,79 @@ div.setting > span { flex: 1 1 260px; }
   border-radius: var(--radius); background: rgba(15, 23, 42, 0.3); color: #fff; font-weight: 900; text-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
 }
 .camera-countdown span { font-size: 5rem; line-height: 1; animation: pop 0.5s cubic-bezier(0.3, 1.6, 0.6, 1) both; }
+
+/* ================================================================ tutorial (pages/Tutorial.jsx) */
+.tut-card { display: grid; gap: 10px; align-content: start; }
+.tut-card > .button, .tut-card > .celebrate-actions { justify-self: start; }
+.tut-card p { margin: 0; }
+.tut-card h2 { font-size: 1.5rem; }
+.tut-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.tut-privacy, .tut-later { font-size: 0.85rem; }
+.tut-rule { padding: 10px 12px; border-radius: 12px; background: var(--close-bg); border-left: 5px solid var(--close); }
+.tut-video { max-height: 220px; aspect-ratio: auto; object-fit: contain; }
+.tut-result { display: grid; gap: 10px; padding: 12px 14px; border-radius: var(--radius); background: var(--correct-bg); }
+.tut-result.missed { background: var(--close-bg); }
+.tut-habits { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.tut-habits li { display: flex; gap: 12px; align-items: center; padding: 10px 12px; border-radius: 12px; background: var(--sunken); }
+.tut-habits li > span:last-child { display: grid; gap: 2px; }
+.tut-habits li.key { background: var(--close-bg); outline: 2px solid var(--close); }
+.tut-habit-icon { font-size: 1.6rem; flex: none; width: 2rem; text-align: center; }
+@media (min-width: 768px) { .tut-grid { grid-template-columns: 2fr 3fr; } }
+
+/* the little camera picture: the hand rises into view, signs, and leaves through the bottom edge */
+.tut-scene { margin: 0; display: grid; justify-items: center; gap: 4px; }
+.tut-scene figcaption { font-size: 0.85rem; font-weight: 800; color: var(--muted); }
+.tut-frame {
+  position: relative; width: 180px; height: 128px; overflow: hidden; border-radius: 14px;
+  background: #0f172a; border: 3px solid var(--border-strong);
+}
+.tut-person { position: absolute; left: 50%; bottom: -18px; transform: translateX(-50%); font-size: 5rem; line-height: 1; }
+.tut-hand { position: absolute; right: 22px; bottom: 30px; font-size: 2.6rem; line-height: 1; transform-origin: 50% 90%; }
+.tut-scene.left .tut-hand { right: auto; left: 22px; transform: scaleX(-1); }
+.tut-edge {
+  position: absolute; left: 0; right: 0; bottom: 0; padding: 1px 0; font-size: 0.6rem; font-weight: 800; letter-spacing: 0.08em;
+  text-transform: uppercase; text-align: center; color: #fecaca; border-top: 2px dashed #f87171; background: rgba(15, 23, 42, 0.6);
+}
+.tut-scene.cycle .tut-hand { animation: tut-cycle 3.6s ease-in-out infinite; }
+.tut-scene.raise .tut-hand { animation: tut-raise 2.4s ease-in-out infinite; }
+.tut-scene.lower .tut-hand { animation: tut-lower 2.4s ease-in-out infinite; }
+.tut-scene.left .tut-hand { animation-name: tut-cycle-left; }
+.tut-scene.left.raise .tut-hand { animation-name: tut-raise-left; }
+.tut-scene.left.lower .tut-hand { animation-name: tut-lower-left; }
+@keyframes tut-cycle {
+  0%, 8% { transform: translateY(110px); } 24% { transform: translateY(0); } 32% { transform: rotate(-16deg); }
+  40% { transform: rotate(16deg); } 48% { transform: rotate(-16deg); } 56%, 60% { transform: translateY(0); } 76%, 100% { transform: translateY(110px); }
+}
+@keyframes tut-raise { 0%, 15% { transform: translateY(110px); } 45%, 100% { transform: translateY(0); } }
+@keyframes tut-lower { 0%, 25% { transform: translateY(0); } 60%, 100% { transform: translateY(110px); } }
+@keyframes tut-cycle-left {
+  0%, 8% { transform: scaleX(-1) translateY(110px); } 24% { transform: scaleX(-1) translateY(0); } 32% { transform: scaleX(-1) rotate(-16deg); }
+  40% { transform: scaleX(-1) rotate(16deg); } 48% { transform: scaleX(-1) rotate(-16deg); } 56%, 60% { transform: scaleX(-1) translateY(0); } 76%, 100% { transform: scaleX(-1) translateY(110px); }
+}
+@keyframes tut-raise-left { 0%, 15% { transform: scaleX(-1) translateY(110px); } 45%, 100% { transform: scaleX(-1) translateY(0); } }
+@keyframes tut-lower-left { 0%, 25% { transform: scaleX(-1) translateY(0); } 60%, 100% { transform: scaleX(-1) translateY(110px); } }
+
+/* over the live camera: where to put the hand (raise), and which way to take it out (lower).
+   The picture is mirrored, so a right-handed learner's hand shows on the right. */
+.hand-guide {
+  position: absolute; display: grid; justify-items: center; gap: 4px; pointer-events: none; z-index: 1;
+  color: #fff; font-weight: 900; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
+}
+.hand-guide.right { right: 12%; top: 34%; }
+.hand-guide.left { left: 12%; top: 34%; }
+.hand-guide.left .hand-guide-hand { transform: scaleX(-1); }
+.hand-guide-hand {
+  font-size: 4.5rem; line-height: 1; padding: 10px 14px; border: 4px dashed rgba(255, 255, 255, 0.9); border-radius: 28px;
+  opacity: 0.75; animation: tut-pulse 1.4s ease-in-out infinite;
+}
+.hand-guide.out { left: 0; right: 0; bottom: 8px; }
+.hand-guide-arrow { font-size: 3rem; line-height: 1; animation: tut-drop 1.2s ease-in infinite; }
+.hand-guide-label { padding: 2px 10px; border-radius: 999px; background: rgba(15, 23, 42, 0.6); font-size: 0.9rem; }
+@keyframes tut-pulse { 0%, 100% { opacity: 0.45; scale: 0.95; } 50% { opacity: 0.9; scale: 1.05; } }
+@keyframes tut-drop { from { transform: translateY(-10px); opacity: 1; } to { transform: translateY(14px); opacity: 0.2; } }
+
+.tutorial-offer { max-width: 420px; }
+.tutorial-offer p { margin: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .tut-scene .tut-hand, .hand-guide-hand, .hand-guide-arrow { animation: none; }
+}

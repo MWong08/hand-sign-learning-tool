@@ -7,7 +7,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { getAllAttempts, getAllSignProgress, getSetting, logEvent, recordAttempt, resetProgress, setSetting } from "../lib/db.js";
 import { gameStats } from "../lib/gamify.js";
+import { setPref } from "../lib/prefs.js";
 import { isSigned } from "../lib/review.js";
+import { SEEN_KEY } from "../lib/tutorial.js";
 
 export function useProgress() {
   const [records, setRecords] = useState({}); // { signId: record }
@@ -76,6 +78,7 @@ export function useProgress() {
     await resetProgress().catch(() => {});
     await setSetting("skipped", []).catch(() => {});
     await setSetting("lessons", []).catch(() => {});
+    setPref(SEEN_KEY, false); // starting over (or a new UAT participant): offer the tutorial again
     setRecords({});
     setAttempts([]);
     setSkipped([]);

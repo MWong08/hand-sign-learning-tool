@@ -12,7 +12,8 @@
 //   countdown  a 3-2-1 countdown before each attempt (useSignPipeline).
 //   theme      "system" | "light" | "dark".
 //   textSize   "normal" | "large" | "larger".
-// Others, set where they are used: video-speed, video-mirror, phrase-video, tts-loop.
+// Others, set where they are used: video-speed, video-mirror, phrase-video, tts-loop, and
+// tutorialSeen (the tutorial has been offered on Home; cleared again when progress is reset).
 
 export const DEFAULTS = { hand: "right", autoStart: false, countdown: false, theme: "system", textSize: "normal" };
 export const TEXT_SIZES = { normal: "100%", large: "112.5%", larger: "125%" };

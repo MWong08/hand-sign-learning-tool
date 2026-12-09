@@ -16,6 +16,7 @@ import ProgressPage from "./pages/ProgressPage.jsx";
 import Quiz from "./pages/Quiz.jsx";
 import Settings from "./pages/Settings.jsx";
 import TextToSign from "./pages/TextToSign.jsx";
+import Tutorial from "./pages/Tutorial.jsx";
 import UnitPage from "./pages/UnitPage.jsx";
 import "./App.css";
 
@@ -83,6 +84,9 @@ export default function App() {
     case "settings":
       page = <Settings progress={progress} />;
       break;
+    case "tutorial":
+      page = <Tutorial vocab={vocab} progress={progress} />;
+      break;
     case "live":
       page = <LiveRecognition vocab={vocab} />;
       break;
@@ -91,7 +95,7 @@ export default function App() {
   }
 
   // lesson screens hide the navigation so the learner can focus (education-app "lesson mode")
-  const lesson = ["practice", "phrase", "quiz", "lesson", "review"].includes(route.name) && Boolean(page);
+  const lesson = ["practice", "phrase", "quiz", "lesson", "review", "tutorial"].includes(route.name) && Boolean(page);
   const g = progress.game;
 
   return (
@@ -128,7 +132,7 @@ const TABS = [
   { route: "free", href: "#/free", icon: "✋", label: "Free sign", also: [] },
   { route: "translate", href: "#/translate", icon: "🔤", label: "Text to sign", also: [] },
   { route: "progress", href: "#/progress", icon: "📊", label: "Progress", also: [] },
-  { route: "settings", href: "#/settings", icon: "⚙️", label: "More", also: ["help", "live"] },
+  { route: "settings", href: "#/settings", icon: "⚙️", label: "More", also: ["help", "live", "tutorial"] },
 ];
 
 // bottom tab bar on phones, sidebar on wide screens

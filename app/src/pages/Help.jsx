@@ -5,6 +5,7 @@ export default function Help() {
   return (
     <section className="help">
       <h2>Getting started</h2>
+      <p>First time? The <a href="#/tutorial">tutorial</a> walks you through it with your own camera in about a minute.</p>
 
       <h3>1. Set up your camera</h3>
       <ul>
@@ -35,7 +36,8 @@ export default function Help() {
           checked until you do; <strong>Pause</strong> stops it again, and <strong>Restart</strong> starts the sign,
           phrase or quiz over.</li>
         <li>Raise <strong>one hand</strong> and copy the sign.</li>
-        <li><strong>Lower your hand</strong> when you finish. That tells the app the sign is complete.</li>
+        <li><strong>Take your hand out of view</strong> (drop it below the camera picture) when you finish, after
+          every sign. That tells the app the sign is complete; while your hand stays in view, it keeps watching.</li>
       </ol>
       <p>
         You'll see whether it was <strong>correct</strong>, <strong>almost there</strong> or <strong>not quite</strong>, a
