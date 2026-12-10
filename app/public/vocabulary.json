@@ -6,98 +6,98 @@
       "id": "greetings",
       "title": "Greetings & Manners",
       "signs": [
-        {"id": "hello", "label": "Hello"},
-        {"id": "bye", "label": "Bye"},
-        {"id": "please", "label": "Please"},
-        {"id": "thankyou", "label": "Thank you"},
-        {"id": "yes", "label": "Yes"},
-        {"id": "no", "label": "No"}
+        {"id": "hello", "clips": 3, "label": "Hello"},
+        {"id": "bye", "clips": 3, "label": "Bye"},
+        {"id": "please", "clips": 3, "label": "Please"},
+        {"id": "thankyou", "clips": 3, "label": "Thank you"},
+        {"id": "yes", "clips": 2, "label": "Yes"},
+        {"id": "no", "clips": 3, "label": "No"}
       ]
     },
     {
       "id": "family",
       "title": "Family & People",
       "signs": [
-        {"id": "mom", "label": "Mom"},
-        {"id": "dad", "label": "Dad"},
-        {"id": "grandma", "label": "Grandma"},
-        {"id": "grandpa", "label": "Grandpa"},
-        {"id": "boy", "label": "Boy"},
-        {"id": "girl", "label": "Girl"}
+        {"id": "mom", "clips": 3, "label": "Mom"},
+        {"id": "dad", "clips": 3, "label": "Dad"},
+        {"id": "grandma", "clips": 1, "label": "Grandma"},
+        {"id": "grandpa", "clips": 3, "label": "Grandpa"},
+        {"id": "boy", "clips": 3, "label": "Boy"},
+        {"id": "girl", "clips": 2, "label": "Girl"}
       ]
     },
     {
       "id": "pronouns_questions",
       "title": "Me, You & Questions",
       "signs": [
-        {"id": "minemy", "label": "Mine / My"},
-        {"id": "weus", "label": "We / Us"},
-        {"id": "hesheit", "label": "He / She / It"},
-        {"id": "yourself", "label": "Yourself"},
-        {"id": "who", "label": "Who"},
-        {"id": "where", "label": "Where"},
-        {"id": "why", "label": "Why"}
+        {"id": "minemy", "clips": 3, "label": "Mine / My"},
+        {"id": "weus", "clips": 3, "label": "We / Us"},
+        {"id": "hesheit", "clips": 3, "label": "He / She / It"},
+        {"id": "yourself", "clips": 3, "label": "Yourself"},
+        {"id": "who", "clips": 2, "label": "Who"},
+        {"id": "where", "clips": 2, "label": "Where"},
+        {"id": "why", "clips": 3, "label": "Why"}
       ]
     },
     {
       "id": "feelings",
       "title": "Feelings & Needs",
       "signs": [
-        {"id": "happy", "label": "Happy"},
-        {"id": "sad", "label": "Sad"},
-        {"id": "mad", "label": "Mad"},
-        {"id": "hungry", "label": "Hungry"},
-        {"id": "thirsty", "label": "Thirsty"},
-        {"id": "sick", "label": "Sick"}
+        {"id": "happy", "clips": 2, "label": "Happy"},
+        {"id": "sad", "clips": 3, "label": "Sad"},
+        {"id": "mad", "clips": 3, "label": "Mad"},
+        {"id": "hungry", "clips": 2, "label": "Hungry"},
+        {"id": "thirsty", "clips": 3, "label": "Thirsty"},
+        {"id": "sick", "clips": 3, "label": "Sick"}
       ]
     },
     {
       "id": "actions",
       "title": "Everyday Actions",
       "signs": [
-        {"id": "see", "label": "See"},
-        {"id": "like", "label": "Like"},
-        {"id": "drink", "label": "Drink"},
-        {"id": "sleep", "label": "Sleep"},
-        {"id": "think", "label": "Think"},
-        {"id": "listen", "label": "Listen"}
+        {"id": "see", "clips": 3, "label": "See"},
+        {"id": "like", "clips": 3, "label": "Like"},
+        {"id": "drink", "clips": 3, "label": "Drink"},
+        {"id": "sleep", "clips": 3, "label": "Sleep"},
+        {"id": "think", "clips": 2, "label": "Think"},
+        {"id": "listen", "clips": 2, "label": "Listen"}
       ]
     },
     {
       "id": "time",
       "title": "Time",
       "signs": [
-        {"id": "now", "label": "Now"},
-        {"id": "later", "label": "Later"},
-        {"id": "tomorrow", "label": "Tomorrow"},
-        {"id": "yesterday", "label": "Yesterday"},
-        {"id": "time", "label": "Time"}
+        {"id": "now", "clips": 2, "label": "Now"},
+        {"id": "later", "clips": 3, "label": "Later"},
+        {"id": "tomorrow", "clips": 3, "label": "Tomorrow"},
+        {"id": "yesterday", "clips": 3, "label": "Yesterday"},
+        {"id": "time", "clips": 3, "label": "Time"}
       ]
     },
     {
       "id": "colours",
       "title": "Colours",
       "signs": [
-        {"id": "red", "label": "Red"},
-        {"id": "blue", "label": "Blue"},
-        {"id": "green", "label": "Green"},
-        {"id": "yellow", "label": "Yellow"},
-        {"id": "black", "label": "Black"},
-        {"id": "white", "label": "White"}
+        {"id": "red", "clips": 3, "label": "Red"},
+        {"id": "blue", "clips": 3, "label": "Blue"},
+        {"id": "green", "clips": 3, "label": "Green"},
+        {"id": "yellow", "clips": 3, "label": "Yellow"},
+        {"id": "black", "clips": 1, "label": "Black"},
+        {"id": "white", "clips": 1, "label": "White"}
       ]
     },
     {
       "id": "things",
       "title": "Food, Animals & Home",
       "signs": [
-        {"id": "water", "label": "Water"},
-        {"id": "milk", "label": "Milk"},
-        {"id": "food", "label": "Food"},
-        {"id": "apple", "label": "Apple"},
-        {"id": "dog", "label": "Dog"},
-        {"id": "cat", "label": "Cat"},
-        {"id": "bird", "label": "Bird"},
-        {"id": "home", "label": "Home"}
+        {"id": "water", "clips": 3, "label": "Water"},
+        {"id": "milk", "clips": 3, "label": "Milk"},
+        {"id": "food", "clips": 3, "label": "Food"},
+        {"id": "apple", "clips": 3, "label": "Apple"},
+        {"id": "dog", "clips": 3, "label": "Dog"},
+        {"id": "cat", "clips": 3, "label": "Cat"},
+        {"id": "bird", "clips": 3, "label": "Bird"},
+        {"id": "home", "clips": 3, "label": "Home"}
       ]
     }
   ],

@@ -28,7 +28,7 @@ import { CAMERA_TYPES, isPick, planLesson } from "../lib/lesson.js";
 import { phraseFlow } from "../lib/phraseFlow.js";
 import { createPhraseTracker } from "../lib/phraseTracker.js";
 import { isUnitUnlocked } from "../lib/progress.js";
-import { labelOf } from "../lib/vocabulary.js";
+import { labelOf, otherSignerClip } from "../lib/vocabulary.js";
 
 const STUCK_SECONDS = 4; // phrase: suggest pausing after this long without the expected sign
 const COMBO_TOASTS = new Set([3, 5, 10, 15, 20]);
@@ -411,10 +411,13 @@ function PickExercise({ ex, vocab, answer, onAnswer }) {
     return () => window.removeEventListener("keydown", onKey);
   }, [answer, ex, onAnswer]);
   const state = (o) => !answer ? "" : o === ex.signId ? "right" : o === answer.chosen ? "wrong" : "dim";
+  // clips by other signers than the one copied in the lesson, so the learner recognises the sign,
+  // not the clip (one choice per exercise)
+  const clips = useMemo(() => Object.fromEntries(ex.options.map((o) => [o, otherSignerClip(o)])), [ex]);
   if (ex.type === "pick-word") {
     return (
       <div className="pick">
-        <div className="pick-clip"><SignVideo signId={ex.signId} controls /></div>
+        <div className="pick-clip"><SignVideo signId={ex.signId} clip={clips[ex.signId]} controls /></div>
         <div className="pick-options" role="group" aria-label="Choose the word">
           {ex.options.map((o, k) => (
             <button key={o} type="button" className={`pick-option ${state(o)}`} disabled={Boolean(answer)} onClick={() => onAnswer(o)}>
@@ -430,7 +433,7 @@ function PickExercise({ ex, vocab, answer, onAnswer }) {
       {ex.options.map((o, k) => (
         <button key={o} type="button" className={`pick-video ${state(o)}`} disabled={Boolean(answer)} onClick={() => onAnswer(o)}
           aria-label={answer ? labelOf(vocab, o) : `Video ${k + 1}`}>
-          <SignVideo signId={o} />
+          <SignVideo signId={o} clip={clips[o]} />
           <span className="pick-key">{answer ? labelOf(vocab, o) : k + 1}</span>
         </button>
       ))}

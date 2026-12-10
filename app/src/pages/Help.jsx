@@ -31,7 +31,8 @@ export default function Help() {
       <h3>3. Signing a sign</h3>
       <ol>
         <li>Watch the reference video. It's a Deaf signer performing the sign. It plays a little slower than real
-          time; change the speed with <strong>🐢 0.5× / 0.75× / 1×</strong>.</li>
+          time; change the speed with <strong>🐢 0.5× / 0.75× / 1×</strong>. Press <strong>👤 Another signer</strong> to see the
+          same sign by a different person (most signs have two or three signers), so you can see what stays the same.</li>
         <li>Get into position (you'll see yourself on the camera), then press <strong>▶ Start</strong>. Nothing is
           checked until you do; <strong>Pause</strong> stops it again, and <strong>Restart</strong> starts the sign,
           phrase or quiz over.</li>

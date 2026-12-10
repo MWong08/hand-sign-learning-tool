@@ -1,7 +1,7 @@
 // Small shared UI pieces.
 import { useEffect, useRef, useState } from "react";
 import { getPref, onPrefChange, setPref } from "../lib/prefs.js";
-import { referenceVideo } from "../lib/vocabulary.js";
+import { clipsOf, referenceVideo } from "../lib/vocabulary.js";
 
 export function ProgressBar({ value, total, label }) {
   const pct = total ? Math.round((value / total) * 100) : 0;
@@ -51,18 +51,32 @@ export function SpeedSwitch({ speed, setSpeed }) {
   );
 }
 
+// Which signer's clip the learner last chose for each sign (this visit only), so the next time the
+// sign comes up, and the side-by-side replay of their attempt, show the same signer.
+const watched = new Map();
+export const watchedClip = (signId) => watched.get(signId) ?? 0;
+
 // Looping, muted reference clip of one sign (PopSign ASL v1.0, CC BY 4.0), at the chosen speed.
-// controls: the speed switch and mirror (so the signer's hand is on the same side as the
-// learner's in the mirrored camera view).
-export function SignVideo({ signId, className = "", controls = false }) {
+// controls: the speed switch, mirror (so the signer's hand is on the same side as the learner's in
+// the mirrored camera view) and, when the sign has clips by several signers, "Another signer".
+// clip: start on this clip (multiple-choice exercises); otherwise the one last chosen, and a
+// change is remembered.
+export function SignVideo({ signId, className = "", controls = false, clip }) {
   const [speed, setSpeed] = useVideoSpeed();
   const [mirror, toggleMirror] = useMirror();
+  const [shown, setShown] = useState(() => clip ?? watchedClip(signId));
+  const count = clipsOf(signId);
+  const nextSigner = () => {
+    const k = (shown + 1) % count;
+    setShown(k);
+    if (clip === undefined) watched.set(signId, k);
+  };
   const ref = useRef(null);
   useEffect(() => {
     if (ref.current) ref.current.playbackRate = speed;
-  }, [speed, signId]);
+  }, [speed, signId, shown]);
   const video = (
-    <video ref={ref} className={`sign-video ${mirror ? "mirrored" : ""} ${className}`} src={referenceVideo(signId)}
+    <video ref={ref} className={`sign-video ${mirror ? "mirrored" : ""} ${className}`} src={referenceVideo(signId, shown)}
       autoPlay loop muted playsInline preload="metadata"
       onLoadedData={(e) => { e.currentTarget.playbackRate = speed; }} />
   );
@@ -75,6 +89,11 @@ export function SignVideo({ signId, className = "", controls = false }) {
         <button type="button" className={`chip ${mirror ? "on" : ""}`} aria-pressed={mirror} onClick={toggleMirror}>
           ⇆ Mirror
         </button>
+        {count > 1 && (
+          <button type="button" className="chip" onClick={nextSigner} aria-label={`Show another signer (signer ${shown + 1} of ${count})`}>
+            👤 Another signer <span className="chip-count">{shown + 1}/{count}</span>
+          </button>
+        )}
       </div>
     </div>
   );

@@ -270,7 +270,8 @@ button.unit-banner { width: 100%; text-align: left; }
 .reference > .segmented { justify-self: start; }
 .phrase-next { justify-self: start; padding: 4px 12px; border-radius: 999px; background: var(--blue); color: #fff; font-weight: 900; font-size: 0.9rem; }
 .video-with-controls { display: grid; gap: 8px; }
-.video-controls { display: flex; gap: 8px; }
+.video-controls { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip-count { margin-left: 4px; color: var(--muted); font-size: 0.8rem; }
 
 .coach {
   margin-top: 10px; display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: var(--radius);

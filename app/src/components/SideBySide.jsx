@@ -15,7 +15,7 @@ import { describeIssue, FINGERS } from "../lib/diagnose.js";
 import TimelineStrip from "./TimelineStrip.jsx";
 import { referenceVideo } from "../lib/vocabulary.js";
 import GhostHand, { BONES, fingerOf } from "./GhostHand.jsx";
-import { SpeedSwitch, useMirror, useVideoSpeed } from "./ui.jsx";
+import { SpeedSwitch, useMirror, useVideoSpeed, watchedClip } from "./ui.jsx";
 
 const COLORS = { hand: "#22c55e", flag: "#ef4444", path: "#ef4444" };
 const hasHand = (f) => f.hands[0] !== null || f.hands[1] !== null;
@@ -161,7 +161,7 @@ export default function SideBySide({ signId, label, frames, issues = [], templat
         <>
           <div className="sbs-pair">
             <figure>
-              <video ref={videoRef} className={`sbs-media ${mirror ? "mirrored" : ""}`} src={referenceVideo(signId)} autoPlay loop muted playsInline
+              <video ref={videoRef} className={`sbs-media ${mirror ? "mirrored" : ""}`} src={referenceVideo(signId, watchedClip(signId))} autoPlay loop muted playsInline
                 onLoadedData={(e) => { e.currentTarget.playbackRate = speed; }} />
               <figcaption>Demo: {label}</figcaption>
             </figure>
