@@ -25,7 +25,7 @@ const hasHand = (f) => f.hands[0] !== null || f.hands[1] !== null;
 export const MIN_SIGN_FRAMES = 10;
 
 // classifier: { predict, predictBatch, labels } (classifier.js)
-// targets: the phrase's expected signs, or null for free signing
+// targets: the phrase's expected signs, or null when nothing is expected (evaluation scripts)
 // options: { recognise: also accept any confident sign from the decoder (default: only when
 //              there are no targets), fluent: decoder settings for tuning (fluent.js FLUENT) }
 export function createPhraseTracker(width, height, classifier, targets = null, options = {}) {

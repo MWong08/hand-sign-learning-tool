@@ -1,5 +1,5 @@
 // Shared live pipeline: webcam -> MediaPipe landmarks at 15 fps -> onFrame(frame, size, classifier, framing).
-// Used by every screen that watches the learner (practice, free recognition).
+// Used by every screen that watches the learner (lessons, practice, phrases, quiz, tutorial, the developer view).
 //
 // Returns refs for the <video> and overlay <canvas>, the loaded classifier and status, and the
 // framing check ({ ok, issue }: is the learner set up so recognition can work; lib/framing.js).

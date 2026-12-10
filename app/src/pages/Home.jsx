@@ -8,7 +8,7 @@
 // phrases). Supervisor meeting 2 found the path too long: the buttons zigzag left and right,
 // joined by a line (App.css .trail.zigzag).
 // First visit: the tutorial is offered once in a dialog (TutorialOffer.jsx); afterwards it is under More.
-// Before the path (beside it on wide screens): daily goal, colour guide, weak-sign review, phrases, quiz, free signing and text to sign.
+// Before the path (beside it on wide screens): daily goal, colour guide, weak-sign review, phrases, quiz and text to sign.
 import ColourGuide from "../components/ColourGuide.jsx";
 import TutorialOffer from "../components/TutorialOffer.jsx";
 import { usePreference } from "../components/ui.jsx";
@@ -87,11 +87,6 @@ export default function Home({ vocab, progress }) {
             <span className="mode-icon" aria-hidden="true">🎯</span>
             <span className="mode-name">Quiz</span>
             <span className="mode-desc">Sign words from memory. The answer appears after you try.</span>
-          </a>
-          <a className="mode-tile free" href="#/free">
-            <span className="mode-icon" aria-hidden="true">✋</span>
-            <span className="mode-name">Free signing</span>
-            <span className="mode-desc">Sign any words in any order and watch them appear.</span>
           </a>
           <a className="mode-tile translate" href="#/translate">
             <span className="mode-icon" aria-hidden="true">🔤</span>

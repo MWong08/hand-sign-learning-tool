@@ -32,7 +32,7 @@ export function analyseSign(frames, size, classifier, templates, target) {
   };
 }
 
-// classify without a target (free signing): best guess and its probability
+// classify without a target (developer view, evaluation scripts): best guess and its probability
 export function recogniseSign(frames, size, classifier) {
   const features = preprocessFrames(frames, size.width, size.height);
   return features ? classifier.predict(features)[0] : null;

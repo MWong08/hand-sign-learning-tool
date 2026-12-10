@@ -86,7 +86,7 @@ function Preferences({ progress }) {
         <input type="checkbox" checked={autoStart} onChange={(e) => setAutoStart(e.target.checked)} />
         <span>
           <strong>Start the camera automatically</strong>
-          <span className="muted">Skip the Start button: signs are watched for as soon as the camera is on, and free signing opens with the camera on.</span>
+          <span className="muted">Skip the Start button: signs are watched for as soon as the camera is on.</span>
         </span>
       </label>
       <label className="setting">

@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import { useHashRoute } from "./hooks/useHashRoute.js";
 import { useProgress } from "./hooks/useProgress.js";
 import { loadVocabulary } from "./lib/vocabulary.js";
-import FreeSigning from "./pages/FreeSigning.jsx";
 import Help from "./pages/Help.jsx";
 import Home from "./pages/Home.jsx";
 import Lesson from "./pages/Lesson.jsx";
@@ -66,9 +65,6 @@ export default function App() {
     case "phrase":
       page = valid(a, vocab.phrases) && <PhrasePractice key={a} vocab={vocab} phraseIndex={a} progress={progress} />;
       break;
-    case "free":
-      page = <FreeSigning vocab={vocab} progress={progress} />;
-      break;
     case "translate":
       page = <TextToSign vocab={vocab} progress={progress} />;
       break;
@@ -129,7 +125,6 @@ export default function App() {
 const TABS = [
   { route: "home", href: "#/", icon: "🏠", label: "Learn", also: ["unit"] },
   { route: "phrases", href: "#/phrases", icon: "💬", label: "Phrases", also: [] },
-  { route: "free", href: "#/free", icon: "✋", label: "Free sign", also: [] },
   { route: "translate", href: "#/translate", icon: "🔤", label: "Text to sign", also: [] },
   { route: "progress", href: "#/progress", icon: "📊", label: "Progress", also: [] },
   { route: "settings", href: "#/settings", icon: "⚙️", label: "More", also: ["help", "live", "tutorial"] },

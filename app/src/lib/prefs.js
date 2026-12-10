@@ -7,8 +7,7 @@
 //              the hand-skeleton drawings, so the demo signer uses the same hand as the learner.
 //              Recognition needs no change: preprocessing already mirrors whichever hand signs
 //              onto one side (preprocess.js dominantHand), as in training.
-//   autoStart  start recognising as soon as the camera is ready (no Start button), and open
-//              free signing with the camera on.
+//   autoStart  start recognising as soon as the camera is ready (no Start button).
 //   countdown  a 3-2-1 countdown before each attempt (useSignPipeline).
 //   theme      "system" | "light" | "dark".
 //   textSize   "normal" | "large" | "larger".

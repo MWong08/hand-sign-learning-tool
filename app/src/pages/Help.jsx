@@ -47,7 +47,7 @@ export default function Help() {
       </p>
       <p>Get a sign right <strong>twice in a row</strong> to master it. Master every sign in a unit to unlock the next one.</p>
 
-      <h3>4. Phrases and free signing</h3>
+      <h3>4. Phrases</h3>
       <p>
         Sign the whole phrase in one go, <strong>moving straight from one sign to the next</strong>, the way fluent
         signers do. The app follows along and marks each sign as you make it. If you'd rather go slowly, hold your hand
@@ -56,10 +56,6 @@ export default function Help() {
       <p>
         After a phrase you also get feedback on its <strong>flow</strong>: whether you joined the signs smoothly or
         stopped between them.
-      </p>
-      <p>
-        In <strong>Free signing</strong> the camera stays off until you press <strong>Start free signing</strong>; sign
-        any words and they appear as they're recognised.
       </p>
       <p>
         <strong>Text to sign</strong> works the other way round: type a sentence, or drag words from the word bank (tap

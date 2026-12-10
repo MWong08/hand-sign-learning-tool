@@ -219,7 +219,6 @@ button.unit-banner { width: 100%; text-align: left; }
 .mode-icon { grid-row: span 2; font-size: 2rem; width: 52px; height: 52px; display: grid; place-items: center; border-radius: 14px; background: var(--sunken); }
 .mode-tile.phrases .mode-icon { background: color-mix(in srgb, var(--blue) 18%, var(--surface)); }
 .mode-tile.quiz .mode-icon { background: color-mix(in srgb, var(--incorrect) 15%, var(--surface)); }
-.mode-tile.free .mode-icon { background: color-mix(in srgb, var(--gold) 22%, var(--surface)); }
 .mode-name { font-weight: 900; font-size: 1.1rem; }
 .mode-desc { color: var(--muted); font-size: 0.92rem; }
 .dev-link { margin-top: 24px; font-size: 0.9rem; }
@@ -433,11 +432,6 @@ button.unit-banner { width: 100%; text-align: left; }
 .chip-joined.flowing { color: var(--link); }
 .flow-summary { margin: 8px 0 0; font-size: 0.95rem; }
 
-/* free signing */
-.transcript-card h3 { margin-top: 0; }
-.transcript { display: flex; flex-wrap: wrap; gap: 8px; min-height: 48px; }
-.word { padding: 6px 14px; border-radius: 12px; background: color-mix(in srgb, var(--blue) 14%, var(--surface)); color: var(--blue); font-weight: 900; animation: pop 0.3s; }
-.word.unsure { background: var(--sunken); color: var(--muted); }
 
 /* quiz */
 .quiz-hidden { display: grid; place-items: center; gap: 8px; min-height: 220px; text-align: center; color: var(--muted); font-weight: 700; border-style: dashed; }
@@ -790,10 +784,6 @@ html { scroll-padding-bottom: 96px; }
   .trail.zigzag .node-label { right: calc(50% + 44px); max-width: 104px; }
   .trail.zigzag li:nth-child(even) .node-label { left: calc(50% + 44px); }
 }
-.free-intro { display: grid; justify-items: center; text-align: center; gap: 10px; padding: 28px 20px; max-width: 560px; margin: 8px auto 0; }
-.free-intro p { margin: 0; color: var(--muted); }
-.free-intro-icon { font-size: 2.6rem; }
-.transcript-card .button.small { justify-self: start; margin-top: 8px; }
 
 /* six tabs on a phone: share the width, labels may wrap */
 @media (max-width: 959px) {
