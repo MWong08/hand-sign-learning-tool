@@ -69,6 +69,9 @@ export default function ResultSheet({ result, vocab, template, onContinue, onRet
           </div>
         )}
         {lookAlike && <p>{lookAlike}</p>}
+        {result.repeatAccepted && (
+          <p>Accepted: your last two tries matched “{labelOf(vocab, result.target)}” closely, even though the app kept mixing it up with a similar sign.</p>
+        )}
         {issues.length > 0 && (
           <ul className="issues">
             {issues.map((issue) => <li key={issue.component}>{v === "correct" ? "Tip: " : ""}{describeIssue(issue)}</li>)}

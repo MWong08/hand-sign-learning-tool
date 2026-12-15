@@ -14,6 +14,7 @@ import { keepDetectingOnNextScreen, useSignPipeline } from "../hooks/useSignPipe
 import { useTemplates } from "../hooks/useTemplates.js";
 import { createAttemptRecorder } from "../lib/attempt.js";
 import { analyseSign } from "../lib/judgeSign.js";
+import { acceptRepeat } from "../lib/evaluate.js";
 import { MASTERY_STREAK, unitStatus } from "../lib/progress.js";
 
 export default function Practice({ vocab, unitIndex, signIndex, progress }) {
@@ -34,7 +35,7 @@ export default function Practice({ vocab, unitIndex, signIndex, progress }) {
     if (event === "started") {
       setPhase("signing");
     } else if (event?.frames) {
-      const outcome = analyseSign(event.frames, size, classifier, templatesRef.current, sign.id);
+      const outcome = acceptRepeat(lastRef.current, analyseSign(event.frames, size, classifier, templatesRef.current, sign.id));
       if (outcome.verdict !== "unclear") {
         setPrevious(lastRef.current);
         lastRef.current = outcome;

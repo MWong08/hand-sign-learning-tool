@@ -24,6 +24,7 @@ import { useTemplates } from "../hooks/useTemplates.js";
 import { createAttemptRecorder } from "../lib/attempt.js";
 import { badgeList, badgeStats } from "../lib/badges.js";
 import { analyseSign } from "../lib/judgeSign.js";
+import { acceptRepeat } from "../lib/evaluate.js";
 import { CAMERA_TYPES, isPick, planLesson } from "../lib/lesson.js";
 import { phraseFlow } from "../lib/phraseFlow.js";
 import { createPhraseTracker } from "../lib/phraseTracker.js";
@@ -172,7 +173,7 @@ function LessonRunner({ vocab, progress, plan, target }) {
     if (event === "started") {
       setPhase("signing");
     } else if (event?.frames) {
-      const outcome = analyseSign(event.frames, size, classifier, templatesRef.current, cur.signId);
+      const outcome = acceptRepeat(entry?.tries.at(-1), analyseSign(event.frames, size, classifier, templatesRef.current, cur.signId));
       addTry(p, { ...outcome, frames: event.frames });
       retryingRef.current = false;
       setRetrying(false);

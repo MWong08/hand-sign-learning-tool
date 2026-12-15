@@ -35,3 +35,20 @@ export function evaluateAttempt(predictions, target) {
     lookedLike: verdict === "correct" ? null : predictions[0].sign,
   };
 }
+
+// Repeat rule (after UAT, 5 Dec: a tester signed PLEASE several times with closeness 100 and the
+// verdict stayed "Almost": the model kept ranking a look-alike first). Closeness alone can't be
+// trusted to decide (look-alikes also score 100 against each other: as a single-try rule it let
+// wrong signs through 28% of the time instead of 10%, model/src/eval_target_verdict.py), so it only
+// applies to a learner who is stuck: TWO tries in a row at the same sign, each with the target as
+// the model's 2nd guess, closeness that shows as 100% and no part flagged. Lessons and practice only
+// (the quiz and phrases stay strict). The result sheet says why it was accepted.
+export const REPEAT_CLOSENESS = 99.5;
+export const isNearMiss = (r) => r?.verdict === "close" && r.rank === 2 &&
+  (r.closeness ?? 0) >= REPEAT_CLOSENESS && (r.issues?.length ?? 0) === 0;
+
+// prev: the learner's previous try (any page state), now: this try's analyseSign result
+export function acceptRepeat(prev, now) {
+  if (!isNearMiss(now) || !isNearMiss(prev) || prev.target !== now.target) return now;
+  return { ...now, verdict: "correct", lookedLike: null, contrast: null, repeatAccepted: true };
+}

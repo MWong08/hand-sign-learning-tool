@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createAttemptRecorder, END_GAP, MAX_FRAMES, PRE_ROLL, START_FRAMES } from "./attempt.js";
-import { evaluateAttempt } from "./evaluate.js";
+import { acceptRepeat, evaluateAttempt, isNearMiss } from "./evaluate.js";
 
 const HAND = [[0, 0, 0]];
 const withHand = () => ({ hands: [null, HAND], pose: null });
@@ -88,5 +88,33 @@ describe("evaluateAttempt", () => {
     expect(r.verdict).toBe("incorrect");
     expect(r.matchScore).toBe(4);
     expect(r.lookedLike).toBe("mom");
+  });
+});
+
+describe("acceptRepeat (stuck on a look-alike)", () => {
+  const near = { target: "please", verdict: "close", rank: 2, closeness: 100, issues: [], lookedLike: "happy" };
+  it("accepts the second near miss in a row at the same sign", () => {
+    const r = acceptRepeat(near, { ...near });
+    expect(r.verdict).toBe("correct");
+    expect(r.repeatAccepted).toBe(true);
+    expect(r.lookedLike).toBeNull();
+  });
+  it("never accepts a first try", () => {
+    expect(acceptRepeat(null, near).verdict).toBe("close");
+    expect(acceptRepeat(undefined, near).verdict).toBe("close");
+  });
+  it("needs the same target both times", () => {
+    expect(acceptRepeat({ ...near, target: "thankyou" }, near).verdict).toBe("close");
+  });
+  it("needs the target ranked 2nd, a 100% closeness and nothing flagged", () => {
+    expect(isNearMiss({ ...near, rank: 3 })).toBe(false);
+    expect(isNearMiss({ ...near, closeness: 99.4 })).toBe(false);
+    expect(isNearMiss({ ...near, issues: [{ component: "thumb" }] })).toBe(false);
+    expect(isNearMiss({ ...near, verdict: "incorrect" })).toBe(false);
+    expect(acceptRepeat({ ...near, rank: 3 }, near).verdict).toBe("close");
+  });
+  it("leaves other results untouched", () => {
+    const ok = { target: "please", verdict: "correct", rank: 1, closeness: 100, issues: [] };
+    expect(acceptRepeat(near, ok)).toBe(ok);
   });
 });
