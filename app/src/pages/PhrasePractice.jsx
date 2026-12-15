@@ -21,11 +21,31 @@ import { labelOf } from "../lib/vocabulary.js";
 // watches for the expected sign while the hand keeps moving, so a wrong sign is checked at a pause
 const STUCK_SECONDS = 4;
 
+// A locked phrase shows only the lock screen. The camera session is a separate component, so
+// the camera starts only once the phrase is open: started under the lock screen, it found no
+// video element and stayed "unavailable" after "Try this phrase anyway".
 export default function PhrasePractice({ vocab, phraseIndex, progress }) {
+  const phrase = vocab.phrases[phraseIndex];
+  const skipper = useSkipAhead(vocab, progress);
+  if (!isPhraseUnlocked(phrase, progress.records, progress.unlockAll, progress.skipped)) {
+    return (
+      <section className="empty-state">
+        <span className="empty-emoji" aria-hidden="true">🔒</span>
+        <h2>{phrase.gloss}</h2>
+        <p>Master all the signs in this phrase first, or try it anyway.</p>
+        <a className="button primary" href="#/phrases">Back to phrases</a>
+        <button type="button" className="button" onClick={() => skipper.askPhrase(phraseIndex)}>⏭️ Try this phrase anyway</button>
+        {skipper.dialog}
+      </section>
+    );
+  }
+  return <PhraseSession vocab={vocab} phraseIndex={phraseIndex} progress={progress} />;
+}
+
+function PhraseSession({ vocab, phraseIndex, progress }) {
   const phrase = vocab.phrases[phraseIndex];
   const labels = phrase.signs.map((s) => labelOf(vocab, s));
   const templatesRef = useTemplates();
-  const skipper = useSkipAhead(vocab, progress);
   const trackerRef = useRef(null);
   const countRef = useRef(0);               // signs judged so far (a ref: frames arrive faster than renders)
   const [results, setResults] = useState([]);
@@ -69,19 +89,6 @@ export default function PhrasePractice({ vocab, phraseIndex, progress }) {
     pipeline.countdown();
     progress.logAction("restart", `phrase/${phraseIndex}`);
   };
-
-  if (!isPhraseUnlocked(phrase, progress.records, progress.unlockAll, progress.skipped)) {
-    return (
-      <section className="empty-state">
-        <span className="empty-emoji" aria-hidden="true">🔒</span>
-        <h2>{phrase.gloss}</h2>
-        <p>Master all the signs in this phrase first, or try it anyway.</p>
-        <a className="button primary" href="#/phrases">Back to phrases</a>
-        <button type="button" className="button" onClick={() => skipper.askPhrase(phraseIndex)}>⏭️ Try this phrase anyway</button>
-        {skipper.dialog}
-      </section>
-    );
-  }
 
   const finished = results.length === phrase.signs.length;
   const correct = results.filter((r) => r.verdict === "correct").length;
