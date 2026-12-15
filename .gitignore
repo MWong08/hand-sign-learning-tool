@@ -21,3 +21,4 @@ kaggle.json
 
 # Working notes (kept local, not part of the code repo)
 docs/
+model/data/cloud_eval/
