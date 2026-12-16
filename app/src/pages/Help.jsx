@@ -6,6 +6,7 @@ export default function Help() {
     <section className="help">
       <h2>Getting started</h2>
       <p>First time? The <a href="#/tutorial">tutorial</a> walks you through it with your own camera in about a minute.</p>
+      <p>New to Finger Go? <a href="#/about">About Finger Go</a> explains what it teaches and what each part does.</p>
 
       <h3>1. Set up your camera</h3>
       <ul>

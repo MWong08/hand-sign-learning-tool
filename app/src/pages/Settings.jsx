@@ -16,6 +16,8 @@ export default function Settings({ progress }) {
           <span className="mode-desc">Practise signing to the camera, step by step (1 minute).</span></a>
         <a className="mode-tile" href="#/help"><span className="mode-icon" aria-hidden="true">❓</span><span className="mode-name">Getting started</span>
           <span className="mode-desc">Camera set-up and how each mode works.</span></a>
+        <a className="mode-tile" href="#/about"><span className="mode-icon" aria-hidden="true">ℹ️</span><span className="mode-name">About Finger Go</span>
+          <span className="mode-desc">What the app teaches, what each part does, and your privacy.</span></a>
         <a className="mode-tile" href="#/quiz"><span className="mode-icon" aria-hidden="true">🎯</span><span className="mode-name">Quiz</span>
           <span className="mode-desc">Sign words from memory.</span></a>
       </div>

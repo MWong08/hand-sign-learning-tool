@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useHashRoute } from "./hooks/useHashRoute.js";
 import { useProgress } from "./hooks/useProgress.js";
 import { loadVocabulary } from "./lib/vocabulary.js";
+import About from "./pages/About.jsx";
 import Help from "./pages/Help.jsx";
 import Home from "./pages/Home.jsx";
 import Lesson from "./pages/Lesson.jsx";
@@ -77,6 +78,9 @@ export default function App() {
     case "help":
       page = <Help />;
       break;
+    case "about":
+      page = <About vocab={vocab} />;
+      break;
     case "settings":
       page = <Settings progress={progress} />;
       break;
@@ -127,7 +131,7 @@ const TABS = [
   { route: "phrases", href: "#/phrases", icon: "💬", label: "Phrases", also: [] },
   { route: "translate", href: "#/translate", icon: "🔤", label: "Text to sign", also: [] },
   { route: "progress", href: "#/progress", icon: "📊", label: "Progress", also: [] },
-  { route: "settings", href: "#/settings", icon: "⚙️", label: "More", also: ["help", "live", "tutorial"] },
+  { route: "settings", href: "#/settings", icon: "⚙️", label: "More", also: ["help", "about", "live", "tutorial"] },
 ];
 
 // bottom tab bar on phones, sidebar on wide screens
